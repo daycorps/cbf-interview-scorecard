@@ -65,7 +65,7 @@ export default {
         flags: (Array.isArray(t.flags) ? t.flags : []).map(String).filter((x) => x && !/^none/i.test(x)).slice(0, 3),
         check: String(t.check || ""),
       } : { facts: [], flags: [], check: "" };
-      if (!data) return Response.json({ error: "The AI gave a messy answer. Tap Try again." }, { status: 502, headers: h });
+      if (!data) return Response.json({ error: "The AI gave a messy answer. Tap Try again.", debug: JSON.stringify(out).slice(0, 600) }, { status: 502, headers: h });
       return Response.json({ traits: { rel: clean(data.rel), att: clean(data.att), qual: clean(data.qual) } }, { headers: h });
     } catch (e) {
       const busy = /limit|quota|neuron|429/i.test(String(e));
