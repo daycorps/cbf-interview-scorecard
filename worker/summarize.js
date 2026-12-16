@@ -1,7 +1,7 @@
 // Cloudflare Worker: free AI summary of interview notes for the CBF scorecard.
 // Summarize only. It never scores or recommends hiring. Runs on Workers AI's free daily allowance.
 const ALLOWED = ["https://daycorps.github.io"];
-const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
+const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const MAX_NOTE = 6000;
 
 const SYSTEM = `You summarize a cleaning business owner's notes from a job interview for a cleaning technician.
@@ -56,7 +56,7 @@ export default {
         response_format: { type: "json_object" },
         temperature: 0.2,
       });
-      let raw = out && out.response;
+      let raw = out && (out.response ?? (out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content));
       let data = null;
       if (raw && typeof raw === "object") data = raw;
       else { const m = String(raw || "").match(/\{[\s\S]*\}/); try { data = m ? JSON.parse(m[0]) : null; } catch { data = null; } }
