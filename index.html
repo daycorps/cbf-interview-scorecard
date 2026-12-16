@@ -107,6 +107,16 @@ const CATS=[
  {id:"motiv",name:"Motivation",w:2,listen:"A real reason for this job. Pay fits.",qs:["Why do you want this job?","What matters most to you at work?","What hourly pay are you hoping for?"]},
  {id:"safety",name:"Safety",w:2,listen:"A clean safety record.",qs:["How is your safety record at work?","Have you ever had an accident at work?"]}
 ];
+const ANCHOR={
+ work:["Quit physical jobs within weeks, or can't say what makes a good employee.","Held a physical job 6 to 12 months. Generic answer like \"work hard.\"","Stayed 1+ year at a hard job. Specific answer about showing up, pace and pride."],
+ attend:["Thinks 3+ missed days in 4 months is fine, or last boss would say lots of callouts.","1 to 2 days is OK to them. A few callouts, with real reasons.","0 days unless it's an emergency. Last boss would say almost never."],
+ resp:["Can't name a mistake, or blames someone else.","Names a small mistake and fixed it.","Owns a real mistake and says what they changed. Gives a specific detail they caught."],
+ commit:["Plans to stay under 6 months, or availability is changing soon.","Plans about a year. References would be fine.","Plans 2+ years. Confident about references. No availability changes."],
+ fit:["Dislikes core tasks like bathrooms or being on their feet.","Neutral. \"It's a job.\"","Likes making places look great. Dislikes are minor."],
+ people:["Conflict stories full of blame. Badmouths past bosses.","Some friction, handled okay.","Calm and respectful. Solved conflict directly. Fair even about their worst boss."],
+ motiv:["Only about money or time off, or pay is far above your range.","Needs a job. Pay is in range.","Clear reason for wanting this job (team, schedule, growth). Pay fits."],
+ safety:["Repeated accidents, or shrugs off safety.","One minor incident and learned from it.","Clean record. Mentions safe habits."]
+};
 const WORDS=["","Poor","Weak","OK","Good","Great"];
 const MEAN=["","Red flag or a clear mismatch.","Vague or worrying answers.","Meets the bar. Nothing stands out.","Solid, believable answers with small gaps.","Specific examples. Exactly who you want."];
 const KEY="cbf-scorecard-candidates-v1";
@@ -176,11 +186,11 @@ function render(){
      <label for="note">Notes</label><textarea id="note" data-note="${c.id}" placeholder="What did they say?">${esc(s.notes[c.id])}</textarea>
      <p class="hint" style="font-size:15px">No scoring yet. You'll score every category at the end, after reading your notes.</p>`+nav();
   } else if(step===SCORE){
-    h=head("Score the interview","Read your notes for each one, then tap a score.")+
-    `<div class="ai" style="background:var(--soft);color:var(--ink)"><small style="color:var(--muted)">What the scores mean</small>${[5,4,3,2,1].map(n=>`<div style="font-size:15px;margin:3px 0"><b>${n} ${WORDS[n]}:</b> ${MEAN[n]}</div>`).join("")}</div>`+
+    h=head("Score the interview","For each one, read your notes, find the example that sounds most like their answer, and tap that score.")+
     CATS.map(c=>{const v=s.scores[c.id];return `<div style="padding:22px 0;border-bottom:1px solid var(--line)">
       <div style="font-size:20px;font-weight:700;margin-bottom:6px">${c.name}</div>
-      <div style="font-size:16px;color:${s.notes[c.id]?"var(--ink)":"var(--muted)"};margin-bottom:14px;white-space:pre-wrap">${s.notes[c.id]?esc(s.notes[c.id]):"No notes."}</div>
+      <div style="font-size:16px;color:${s.notes[c.id]?"var(--ink)":"var(--muted)"};margin-bottom:12px;white-space:pre-wrap">${s.notes[c.id]?esc(s.notes[c.id]):"No notes."}</div>
+      <div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px;line-height:1.5">${[0,1,2].map(i=>`<div><b>${[1,3,5][i]}:</b> ${ANCHOR[c.id][i]}</div>`).join("")}<div style="color:var(--muted);margin-top:4px">In between? Use 2 or 4.</div></div>
       <div class="scores">${[1,2,3,4,5].map(n=>`<button class="sc ${v===n?"on":""}" data-cat="${c.id}" data-sc="${n}"><b>${n}</b><small>${WORDS[n]}</small></button>`).join("")}</div></div>`}).join("")+nav();
   } else {
     const r=calc(s);
