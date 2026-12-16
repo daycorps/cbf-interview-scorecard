@@ -124,7 +124,7 @@ const blank=()=>({id:null,name:"",date:today(),interviewer:"",type:"In person",p
 // TEST MODE: pre-fills pages 1 and 2 so testing starts at page 3. Set to false before launch to CBF members.
 const TEST_MODE=true;
 const fresh=()=>{const b=blank();if(TEST_MODE){b.name="Test Candidate";b.interviewer="Tester";b.ko=KO.map(()=>true)}return b};
-const APP_VERSION="1797452147";
+const APP_VERSION="1797453081";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
 const DRAFT="cbf-scorecard-draft-v1";
@@ -256,7 +256,7 @@ function render(){
     h=head("How do you want to take notes?","Pick one. Either way, you score everything at the end.")+
     `<button class="choice ${s.mode==="type"?"on":""}" data-mode="type"><b>I'll type my own notes</b><span>Type short notes on each question screen.</span></button>
      <button class="choice ${s.mode==="record"?"on":""}" data-mode="record"><b>Record and auto-fill my notes</b><span>Free. Your device listens and types what's said into the notes of whichever question screen is open.</span></button>
-     ${s.mode==="record"?recPanel():""}`+nav();
+     ${s.mode==="record"?recPanel():""}`+(s.mode==="record"&&!FRAMED&&rec.status!=="on"?`<div class="nav"><button class="btn" data-go="-1">Back</button></div>`:nav());
   } else if(step<FIRST+CATS.length){
     const c=CATS[step-FIRST],v=s.scores[c.id],a=s.ai&&s.ai.cats[c.id];
     h=head(c.name+" <span style=\"font-size:16px;font-weight:500;color:var(--muted)\">· CBF trait "+(CATS.indexOf(c)+1)+" of 3</span>","Listen for: "+c.listen+(c.note?" "+c.note:""))+
@@ -353,7 +353,7 @@ function recPanel(){
     <button class="btn main" style="width:100%" id="retry">Try again</button>
     <p class="hint" style="font-size:14px;margin:12px 0 0">Still stuck? Make sure no other app (like Zoom) is using the microphone, or pick "I'll type my own notes".</p></div>`;
   return consent+`<p class="hint" style="font-size:15px;margin-bottom:12px">When you tap Start, your browser will ask to use the microphone. Tap <b>Allow</b>.</p>
-    <button class="btn main" style="width:100%" id="start" ${s.consent?"":"disabled"}>${s.consent?"● Start recording":"Tick the box above to start"}</button>`;
+    <button class="btn main" style="width:100%" id="start" ${s.consent?"":"disabled"}>${s.consent?"● Start recording and begin":"Tick the box above to start"}</button>`;
 }
 async function startRec(){
   if(!SR){render();return}
@@ -369,7 +369,7 @@ async function startRec(){
   rec.r=r;try{r.start()}catch{rec.status="denied";render();return}
   rec.status="on";rec.start=Date.now();
   rec.timer=setInterval(()=>{const sec=Math.floor((Date.now()-rec.start)/1000);$("#clock").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")},1000);
-  showRec();render();
+  showRec();if(step===2){step=FIRST;scrollTo(0,0)}render();
 }
 function showRec(){$("#rec").hidden=rec.status!=="on";if(rec.status!=="on")clearInterval(rec.timer)}
 function stopRec(){rec.status="idle";showRec();try{rec.r&&rec.r.stop()}catch{};toast("Recording stopped");render()}
