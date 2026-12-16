@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cleaning Tech Interview Scorecard</title>
+<meta name="claude:search" content="A calm, step-by-step interview scorecard for hiring cleaning technicians. The interviewer goes one screen at a time through candidate details, yes/no knockout checks and eight question categories, tapping a 1 to 5 score on each, and ends on a result screen with a score out of 100 and a hire decision. Candidates can be saved and reopened.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--soft:#f6f7f9;--ink:#1d2433;--muted:#6b7385;--line:#e6e8ec;--accent:#2563a8;--good:#2e8a57;--bad:#c0453f;--warn:#b7791f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
+header b{font-size:16px;font-weight:600}
+.lnk{background:none;border:0;color:var(--accent);font:inherit;font-size:15px;font-weight:500;cursor:pointer;padding:8px 0}
+.bar{height:4px;background:var(--soft);border-radius:4px;margin:28px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
+.step{font-size:14px;color:var(--muted)}
+h1{font-size:30px;line-height:1.15;margin:8px 0 6px;font-weight:700}
+.hint{color:var(--muted);margin:0 0 28px;font-size:16px}
+label{display:block;font-size:15px;font-weight:500;margin:0 0 6px;color:var(--muted)}
+input,select,textarea{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:12px;padding:13px 15px;margin-bottom:20px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);background:#fff}
+textarea{min-height:110px;resize:vertical}
+.q{list-style:none;padding:0;margin:0 0 24px}
+.q li{background:var(--soft);border-radius:12px;padding:14px 16px;margin-bottom:10px;font-size:18px}
+.yn{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.yn span{font-size:17px}
+.yn div{display:flex;gap:8px;flex-shrink:0}
+.pick{min-width:72px;height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;font-weight:500;color:var(--ink);cursor:pointer}
+.pick.y.on{background:var(--good);border-color:var(--good);color:#fff}
+.pick.n.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.scores{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.sc{height:78px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.sc b{font-size:24px}
+.sc small{font-size:13px;color:var(--muted)}
+.sc.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sc.on small{color:#dbe7f5}
+.lab{font-size:15px;font-weight:500;color:var(--muted);margin:22px 0 10px}
+.nav{display:flex;gap:12px;margin:34px 0 60px}
+.btn{flex:1;height:56px;border-radius:14px;font:inherit;font-size:17px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#fff;flex:2}
+.big{text-align:center;margin:10px 0 24px}
+.big .n{font-size:84px;font-weight:700;line-height:1}
+.big .of{color:var(--muted);font-size:16px}
+.verdict{display:inline-block;margin-top:14px;font-size:22px;font-weight:700}
+.why{color:var(--muted);font-size:15px;margin:6px 0 0}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:16px}
+.row span{flex:0 0 46%}
+.row .track{flex:1;height:10px;background:var(--soft);border-radius:6px;overflow:hidden}
+.row .track i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.row em{font-style:normal;color:var(--muted);width:32px;text-align:right}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;background:#fff;width:100%;font:inherit;text-align:left;color:var(--ink)}
+.card small{display:block;color:var(--muted);font-size:14px}
+.card strong{font-size:22px}
+.del{color:var(--bad);background:none;border:0;font:inherit;font-size:14px;cursor:pointer;padding:6px 0 18px}
+.note{background:#fff8e8;border-radius:12px;padding:14px 16px;margin-top:22px;font-size:15px;color:#5c4a1e}
+.note a{color:var(--accent);font-weight:600}
+.rec{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.rec .wrap{display:flex;align-items:center;justify-content:space-between;height:52px;font-size:15px}
+.rec .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-right:8px;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.rec button{background:var(--bad);color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
+.choice{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
+.choice b{display:block;font-size:18px}
+.choice span{color:var(--muted);font-size:15px}
+.choice.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:16px;margin:18px 0;color:var(--ink);font-weight:400}
+.check input{width:22px;height:22px;margin:2px 0 0;flex-shrink:0}
+.ai{background:#eef4fb;border-radius:12px;padding:14px 16px;margin:0 0 20px;font-size:16px}
+.ai small{display:block;color:var(--accent);font-weight:600;font-size:13px;margin-bottom:4px}
+.flag{color:var(--bad);font-size:15px;margin-top:6px}
+details{margin:18px 0;color:var(--muted);font-size:15px}
+details div{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px;margin-top:8px;max-height:300px;overflow:auto;color:var(--ink)}
+.empty{color:var(--muted);text-align:center;padding:50px 0}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:480px){h1{font-size:26px}.sc{height:70px}.sc small{font-size:11px}.yn{flex-direction:column;align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header,.nav,.lnk,.bar,.step{display:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>Interview Scorecard</b><button class="lnk" id="toggle">Saved candidates</button></div></header>
+<div class="rec" id="rec" hidden><div class="wrap"><span><span class="dot"></span>Recording <span id="clock">0:00</span></span><button id="stop">Stop recording</button></div></div>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KO=["Valid driver's license and a reliable ride","Has a working cell phone","Will pass a drug test","Will pass a background check","Available for the schedule we need"];
+const CATS=[
+ {id:"work",name:"Work ethic",w:3,listen:"Has done hard work and stuck with it.",qs:["What's the hardest job you've had, and how long did you stay?","What separates a good employee from an average one?"]},
+ {id:"attend",name:"Attendance",w:3,listen:"Few or no missed days.",qs:["How many missed days in 4 months is okay?","How many times would your last supervisor say you called out?"]},
+ {id:"resp",name:"Responsibility",w:3,listen:"Owns mistakes. Notices details.",qs:["Tell me about a mistake you made at work.","Tell me about a time you caught something someone else missed."]},
+ {id:"commit",name:"Commitment",w:3,listen:"Plans to stay. References back them up.",qs:["What would your references say about you?","How long do you plan to stay?","Any changes coming to your availability?"]},
+ {id:"fit",name:"Fit for cleaning",w:2,listen:"Is genuinely okay with cleaning work.",qs:["What do you like about cleaning?","What do you dislike about cleaning?"]},
+ {id:"people",name:"Getting along with people",w:2,listen:"Stays calm. Fair about past bosses.",qs:["Tell me about a coworker or client who bothered you.","Who was your best boss, and your worst?","Tell me about a conflict with a boss."]},
+ {id:"motiv",name:"Motivation",w:2,listen:"A real reason for this job. Pay fits.",qs:["Why do you want this job?","What matters most to you at work?","What hourly pay are you hoping for?"]},
+ {id:"safety",name:"Safety",w:2,listen:"A clean safety record.",qs:["How is your safety record at work?","Have you ever had an accident at work?"]}
+];
+const WORDS=["","Poor","Weak","OK","Good","Great"];
+const KEY="cbf-scorecard-candidates-v1";
+const FIRST=3, STEPS=FIRST+CATS.length+1;
+const $=q=>document.querySelector(q);
+const esc=t=>String(t??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const blank=()=>({id:null,name:"",date:today(),interviewer:"",type:"In person",pay:"",contact:"",ko:KO.map(()=>null),scores:{},notes:{},strength:"",concern:"",next:"",mode:"type",consent:false,transcript:"",ai:null});
+let s=blank(),step=0,view="score";
+
+function all(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
+function store(l){try{localStorage.setItem(KEY,JSON.stringify(l))}catch{}}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800)}
+
+function calc(c){
+  let total=0,done=0;CATS.forEach(x=>{if(c.scores[x.id]){total+=c.scores[x.id]*x.w;done++}});
+  let label="",color="var(--muted)",why="";
+  if(c.ko.some(v=>v===false)){label="Pass";color="var(--bad)";why="Did not pass a knockout check."}
+  else if(done<CATS.length){label="Not finished";why=(CATS.length-done)+" categories not scored yet."}
+  else if(CATS.some(x=>c.scores[x.id]===1)){label="Pass";color="var(--bad)";why="One category was scored Poor."}
+  else if(total>=85){label="Strong hire";color="var(--good)"}
+  else if(total>=70){label="Hire";color="var(--good)"}
+  else if(total>=55){label="Maybe";color="var(--warn)"}
+  else{label="Pass";color="var(--bad)"}
+  return{total,done,label,color,why};
+}
+
+function head(title,hint){
+  return `<div class="bar"><i style="width:${(step+1)/STEPS*100}%"></i></div><div class="step">Step ${step+1} of ${STEPS}</div><h1>${title}</h1>${hint?`<p class="hint">${hint}</p>`:""}`;
+}
+function nav(){
+  return `<div class="nav">${step>0?`<button class="btn" data-go="-1">Back</button>`:""}<button class="btn main" data-go="1">Next</button></div>`;
+}
+
+function render(){
+  $("#toggle").textContent=view==="score"?"Saved candidates":"Back to scoring";
+  if(view==="list") return renderList();
+  let h="";
+  if(step===0){
+    h=head("Who are you interviewing?","Just the basics. Name is the only must.")+
+    `<label for="name">Candidate name</label><input id="name" data-f="name" value="${esc(s.name)}" autocomplete="off">
+     <label for="date">Date</label><input id="date" type="date" data-f="date" value="${esc(s.date)}">
+     <label for="interviewer">Your name</label><input id="interviewer" data-f="interviewer" value="${esc(s.interviewer)}">
+     <label for="type">Interview type</label><select id="type" data-f="type">${["Phone screen","In person","Working interview"].map(o=>`<option ${s.type===o?"selected":""}>${o}</option>`).join("")}</select>`+nav();
+  } else if(step===1){
+    h=head("Quick checks","A \"No\" on any of these usually ends the interview.")+
+    KO.map((k,i)=>`<div class="yn"><span>${k}</span><div><button class="pick y ${s.ko[i]===true?"on":""}" data-ko="${i}" data-v="1">Yes</button><button class="pick n ${s.ko[i]===false?"on":""}" data-ko="${i}" data-v="0">No</button></div></div>`).join("")+
+    `<div class="note"><b>Check your state's "Ban the Box" law.</b> Many states and cities limit when you can ask about criminal history. Often it's not until after a job offer. <a href="https://www.findlaw.com/employment/hiring-process/ban-the-box-laws-by-state.html" target="_blank" rel="noopener">Look up your state's law</a></div>`+nav();
+  } else if(step===2){
+    h=head("How do you want to take notes?","Pick one. You can always type extra notes too.")+
+    `<button class="choice ${s.mode==="type"?"on":""}" data-mode="type"><b>I'll type my own notes</b><span>Type notes and pick scores as you go.</span></button>
+     <button class="choice ${s.mode==="record"?"on":""}" data-mode="record"><b>Record and auto-fill my notes</b><span>Free. What's said on each question screen is written into that screen's notes. You still pick the scores.</span></button>
+     ${s.mode==="record"?(rec.on?`<p class="hint" style="margin-top:18px">Recording. Tap Next and ask the questions. Notes fill in on each screen. Press Stop at the top when you're done.</p>`:
+       `<label class="check"><input type="checkbox" id="consent" ${s.consent?"checked":""}> The candidate agreed to have this interview recorded.</label>
+        <p class="hint" style="font-size:14px">Some states require everyone's consent to record, so always ask first. Works in Chrome, Edge and Safari. No audio is saved.</p>
+        <button class="btn main" style="width:100%" id="start" ${s.consent?"":"disabled"}>● Start recording</button>`):""}`+nav();
+  } else if(step<FIRST+CATS.length){
+    const c=CATS[step-FIRST],v=s.scores[c.id],a=s.ai&&s.ai.cats[c.id];
+    h=head(c.name,"Listen for: "+c.listen)+
+    (a?`<div class="ai"><small>AI notes${a.suggested_score?` · suggested score ${a.suggested_score}`:""}</small>${esc(a.summary)}${(a.flags||[]).map(f=>`<div class="flag">⚑ ${esc(f)}</div>`).join("")}</div>`:"")+
+    `<ul class="q">${c.qs.map(q=>`<li>${q}</li>`).join("")}</ul>
+     <label for="note">Notes</label><textarea id="note" data-note="${c.id}" placeholder="What did they say?">${esc(s.notes[c.id])}</textarea>
+     <div class="lab">How did they do?</div>
+     <div class="scores">${[1,2,3,4,5].map(n=>`<button class="sc ${v===n?"on":""}" data-sc="${n}"><b>${n}</b><small>${WORDS[n]}</small></button>`).join("")}</div>`+nav();
+  } else {
+    const r=calc(s);
+    h=head("Result","")+
+    `<div class="big"><div class="n">${r.total}</div><div class="of">out of 100</div><div class="verdict" style="color:${r.color}">${r.label}</div>${r.why?`<p class="why">${r.why}</p>`:""}</div>
+     ${CATS.map(c=>`<div class="row"><span>${c.name}</span><div class="track"><i style="width:${(s.scores[c.id]||0)*20}%"></i></div><em>${s.scores[c.id]||"–"}</em></div>`).join("")}
+     ${s.ai&&s.ai.overall.length?`<div class="ai" style="margin-top:20px"><small>AI flags</small>${s.ai.overall.map(f=>`<div class="flag">⚑ ${esc(f)}</div>`).join("")}</div>`:""}
+     ${s.transcript?`<details><summary>Show full transcript</summary><div>${esc(s.transcript)}</div></details>`:""}
+     <div style="height:24px"></div>
+     <label for="strength">Biggest strength</label><textarea id="strength" data-f="strength" style="min-height:70px">${esc(s.strength)}</textarea>
+     <label for="concern">Biggest concern</label><textarea id="concern" data-f="concern" style="min-height:70px">${esc(s.concern)}</textarea>
+     <label for="next">Next step</label><select id="next" data-f="next">${["","Working interview","Check references","Make an offer","Decline"].map(o=>`<option value="${o}" ${s.next===o?"selected":""}>${o||"Choose one"}</option>`).join("")}</select>
+     <p class="hint" style="font-size:14px">85+ Strong hire · 70 to 84 Hire · 55 to 69 Maybe · under 55 Pass</p>
+     <div class="nav" style="margin-bottom:14px"><button class="btn" data-go="-1">Back</button><button class="btn main" id="save">Save candidate</button></div>
+     <div style="text-align:center;margin:0 0 60px"><button class="lnk" id="new">Start a new candidate</button></div>`;
+  }
+  $("#app").innerHTML=h;
+}
+
+function renderList(){
+  const l=all().map(c=>({c,r:calc(c)})).sort((a,b)=>b.r.total-a.r.total);
+  $("#app").innerHTML=`<h1 style="margin-top:32px">Saved candidates</h1><p class="hint">Saved in this browser only. Best score first.</p>`+
+   (l.length?l.map(({c,r})=>`<button class="card" data-open="${esc(c.id)}"><div>${esc(c.name)}<small>${esc(c.date)} · <span style="color:${r.color}">${r.label}</span></small></div><strong>${r.total}</strong></button><button class="del" data-del="${esc(c.id)}">Delete</button>`).join(""):`<div class="empty">No one saved yet.</div>`);
+}
+
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.f)s[t.dataset.f]=t.value;if(t.dataset.note)s.notes[t.dataset.note]=t.value});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.f)s[t.dataset.f]=t.value;if(t.id==="consent"){s.consent=t.checked;render()}});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.mode){s.mode=t.dataset.mode;render();return}
+  if(t.id==="start"){startRec();return}
+  if(t.id==="stop"){stopRec();return}
+  if(t.id==="toggle"){view=view==="score"?"list":"score";render();scrollTo(0,0);return}
+  if(t.dataset.go){
+    const d=+t.dataset.go;
+    if(d>0&&step===0&&!s.name.trim()){toast("Add the candidate's name");$("#name").focus();return}
+    step=Math.max(0,Math.min(STEPS-1,step+d));render();scrollTo(0,0);return}
+  if(t.dataset.ko){const i=+t.dataset.ko,v=t.dataset.v==="1";s.ko[i]=s.ko[i]===v?null:v;render();return}
+  if(t.dataset.sc){const c=CATS[step-FIRST].id,n=+t.dataset.sc;s.scores[c]=s.scores[c]===n?undefined:n;render();return}
+  if(t.id==="save"){const l=all();if(!s.id)s.id=Date.now().toString(36);const i=l.findIndex(x=>x.id===s.id);i>=0?l[i]=structuredClone(s):l.push(structuredClone(s));store(l);toast("Saved "+s.name);return}
+  if(t.id==="new"){s=blank();step=0;render();scrollTo(0,0);return}
+  if(t.dataset.open){const c=all().find(x=>x.id===t.dataset.open);if(c){s=Object.assign(blank(),structuredClone(c));step=STEPS-1;view="score";render();scrollTo(0,0)}return}
+  if(t.dataset.del){if(t.dataset.armed){store(all().filter(x=>x.id!==t.dataset.del));renderList();toast("Deleted")}else{t.dataset.armed="1";t.textContent="Tap again to delete"}return}
+});
+// ---- Recording: the browser turns speech into text; text lands in the notes of the screen you're on ----
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const rec={on:false,r:null,start:0,timer:null};
+function addText(txt){
+  s.transcript=(s.transcript?s.transcript+" ":"")+txt;
+  if(step>=FIRST&&step<FIRST+CATS.length){
+    const id=CATS[step-FIRST].id;
+    s.notes[id]=(s.notes[id]?s.notes[id]+" ":"")+txt;
+    const ta=document.querySelector('textarea[data-note="'+id+'"]');
+    if(ta&&document.activeElement!==ta)ta.value=s.notes[id];
+  }
+}
+function startRec(){
+  if(!SR){toast("Recording needs Chrome, Edge or Safari");return}
+  rec.on=true;rec.start=Date.now();
+  const r=new SR();r.continuous=true;r.interimResults=false;r.lang="en-US";
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)addText(e.results[i][0].transcript.trim())}};
+  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){rec.on=false;showRec();toast("Allow the microphone to record");render()}};
+  r.onend=()=>{if(rec.on){try{r.start()}catch{}}};
+  rec.r=r;try{r.start()}catch{rec.on=false;toast("Could not start the microphone");return}
+  rec.timer=setInterval(()=>{const sec=Math.floor((Date.now()-rec.start)/1000);$("#clock").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")},1000);
+  showRec();render();
+}
+function showRec(){$("#rec").hidden=!rec.on;if(!rec.on)clearInterval(rec.timer)}
+function stopRec(){rec.on=false;showRec();try{rec.r&&rec.r.stop()}catch{};toast("Recording stopped");render()}
+render();
+}
+</script>
+</body>
+</html>
