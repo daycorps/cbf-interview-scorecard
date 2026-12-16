@@ -151,32 +151,27 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");se
 
 function aiPrompt(){
   const scrub=t=>{let x=String(t||"");[s.name,...String(s.name||"").split(/\s+/).filter(w=>w.length>2),s.contact].filter(Boolean).forEach(n=>{x=x.split(n).join("the candidate")});return x.trim()||"(no notes)"};
-  return `You are helping a cleaning business owner review a job interview for a cleaning technician. Do NOT make the hiring decision. The interviewer makes the final decision. Your job is to point out evidence in the notes and suggest scores they can check.
+  return `You are helping a cleaning business owner review their notes from a job interview for a cleaning technician.
 
-Score the candidate on the 3 traits Cleaning Business Fundamentals (CBF) uses: Reliability, Attitude and Quality.
-Weights: Reliability 40 points, Attitude 40 points, Quality 20 points (quality can be trained, so it counts less).
+IMPORTANT: Only summarize and point out evidence. Do NOT give any score, rating, ranking, grade or percentage. Do NOT say whether to hire, and do not compare this person to other candidates. The interviewer does all scoring and makes the hiring decision.
 
-Scoring rule: a true story beats a promise. "I'm always on time" is weak. Specific past behavior someone could confirm (where they worked, how long, how many days missed, what they actually did) is strong.
-
-Scale for each trait: 1 to 5 (2 and 4 are in between).
+Organize the notes by the 3 traits Cleaning Business Fundamentals (CBF) uses: Reliability, Attitude and Quality.
+Helpful tip: a true story beats a promise. "I'm always on time" tells you less than specific past behavior someone could confirm (where they worked, how long, how many days missed, what they actually did).
 ${CATS.map(c=>`
 ${c.name.toUpperCase()}: ${c.listen}
-- 1: ${c.ex[0]}
-- 3: ${c.ex[1]}
-- 5: ${c.ex[2]}
-- Red flags (score 1): ${c.flags.join("; ")}`).join("\n")}
+Possible red flags: ${c.flags.join("; ")}`).join("\n")}
 
-Ignore anything that is not about the job, such as age, race, religion, national origin, gender, pregnancy, disability, family or children, health, or criminal history. Do not let those affect any score. If the notes mention them, say you ignored them.
+Ignore anything that is not about the job, such as age, race, religion, national origin, gender, pregnancy, disability, family or children, health, or criminal history. Leave it out of the summary. If the notes mention it, just say you left it out.
 
 The notes came from speech-to-text, so they may be messy or include the interviewer's own words.
 
 For each trait, reply with:
-1. Suggested score (1 to 5)
-2. The 1 to 3 quotes or facts from the notes that support it
-3. Any red flags
-4. One follow-up question to ask, or one thing to confirm with a reference
+1. A short plain-English summary of what the candidate said
+2. Specific facts or stories they gave (quote the notes)
+3. Anything that sounds like a red flag from the list above
+4. What's missing or vague, and one follow-up question or reference check to clear it up
 
-Then give the suggested total out of 100 (score x 8 for Reliability and Attitude, score x 4 for Quality) and a one-line summary. Remind me that the decision is mine.
+End with: "Scoring and the hiring decision are yours."
 
 INTERVIEW NOTES
 ${CATS.map(c=>`
@@ -238,7 +233,7 @@ function render(){
      <p class="hint" style="font-size:15px">No scoring yet. You'll score all 3 traits at the end, after reading your notes.</p>`+nav();
   } else if(step===SCORE){
     h=head("Score the interview","For each one, read your notes, find the example that sounds most like their answer, and tap that score.")+
-    `<div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin:4px 0 6px;font-size:15px;line-height:1.6"><b>CBF's 3 traits: Reliability, Attitude, Quality.</b><div style="margin-top:6px"><b>Simple rule: a true story beats a promise.</b> Anyone can say "I'm a hard worker." Score higher when they tell you what they actually did.</div><div style="margin-top:6px">Example, "Are you reliable?"</div><div><b>1 (weak):</b> "I'm always on time."</div><div><b>3 (okay):</b> "I worked at a warehouse about a year and was rarely late."</div><div><b>5 (strong):</b> "I was at ABC Cleaning 5 years and missed 2 days. My boss Tom will tell you."</div></div><details style="margin:0 0 6px;font-size:15px"><summary style="cursor:pointer;color:var(--accent,#2563eb)">Open the CBF lessons on hiring and scoring</summary><p class="hint" style="font-size:14px;margin:6px 0">Opens in CBF. Log in with your CBF member account.</p><ul style="margin:0;padding-left:20px;line-height:1.8"><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/cbf-resource-library/downloads/69834429-hiring-score-card" target="_blank" rel="noopener">Hiring-Score Card</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/cbf-resource-library/pdfs/68103120-cleaning-tech-interview-worksheet" target="_blank" rel="noopener">Cleaning Tech Interview Worksheet</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/coaches-resources/pdfs/56484062-hiring-top-admin-talent-grading-your-team" target="_blank" rel="noopener">Grading Your Team</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/copy-of-anchor-training-replays/lessons/77680367-november-25th-hot-seats-hiring-scorecard" target="_blank" rel="noopener">Hot Seats / Hiring Scorecard (Nov 25 replay)</a></li></ul></details><div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0 4px;font-size:15px;line-height:1.5"><b>Want a second opinion from AI? (free)</b><div style="margin:4px 0 10px;color:var(--muted)">Copies your notes plus scoring instructions. Paste into free Claude or ChatGPT. The candidate's name is left out. AI only suggests. You make the decision, and some states have rules on AI in hiring.</div><button class="btn" id="copyai" style="width:100%">Copy notes for AI</button></div>`+
+    `<div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin:4px 0 6px;font-size:15px;line-height:1.6"><b>CBF's 3 traits: Reliability, Attitude, Quality.</b><div style="margin-top:6px"><b>Simple rule: a true story beats a promise.</b> Anyone can say "I'm a hard worker." Score higher when they tell you what they actually did.</div><div style="margin-top:6px">Example, "Are you reliable?"</div><div><b>1 (weak):</b> "I'm always on time."</div><div><b>3 (okay):</b> "I worked at a warehouse about a year and was rarely late."</div><div><b>5 (strong):</b> "I was at ABC Cleaning 5 years and missed 2 days. My boss Tom will tell you."</div></div><details style="margin:0 0 6px;font-size:15px"><summary style="cursor:pointer;color:var(--accent,#2563eb)">Open the CBF lessons on hiring and scoring</summary><p class="hint" style="font-size:14px;margin:6px 0">Opens in CBF. Log in with your CBF member account.</p><ul style="margin:0;padding-left:20px;line-height:1.8"><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/cbf-resource-library/downloads/69834429-hiring-score-card" target="_blank" rel="noopener">Hiring-Score Card</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/cbf-resource-library/pdfs/68103120-cleaning-tech-interview-worksheet" target="_blank" rel="noopener">Cleaning Tech Interview Worksheet</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/coaches-resources/pdfs/56484062-hiring-top-admin-talent-grading-your-team" target="_blank" rel="noopener">Grading Your Team</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/copy-of-anchor-training-replays/lessons/77680367-november-25th-hot-seats-hiring-scorecard" target="_blank" rel="noopener">Hot Seats / Hiring Scorecard (Nov 25 replay)</a></li></ul></details><div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0 4px;font-size:15px;line-height:1.5"><b>Want AI to summarize your notes? (free)</b><div style="margin:4px 0 10px;color:var(--muted)">Copies your notes with instructions to summarize them by trait. Paste into free Claude or ChatGPT. The candidate's name is left out. The AI won't score. You score and you decide. Some states have rules on AI in hiring, so check yours.</div><button class="btn" id="copyai" style="width:100%">Copy notes for AI summary</button></div>`+
     CATS.map(c=>{const v=s.scores[c.id];return `<div style="padding:22px 0;border-bottom:1px solid var(--line)">
       <div style="font-size:20px;font-weight:700;margin-bottom:6px">${c.name} <span style="font-size:14px;font-weight:500;color:var(--muted)">· ${c.w*5} of 100 points</span></div>${c.note?`<div style="font-size:15px;color:var(--muted);margin-bottom:8px">${c.note}</div>`:""}
       <div style="font-size:16px;color:${s.notes[c.id]?"var(--ink)":"var(--muted)"};margin-bottom:12px;white-space:pre-wrap">${s.notes[c.id]?esc(s.notes[c.id]):"No notes."}</div>
