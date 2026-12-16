@@ -44,6 +44,19 @@ export default {
     const h = cors(origin);
     if (request.method === "OPTIONS") return new Response(null, { headers: h });
     if (request.method !== "POST" || !ALLOWED.includes(origin)) return new Response("Not allowed", { status: 403, headers: h });
+    const url = new URL(request.url);
+    if (url.pathname === "/signup") {
+      // Lead capture: forward to Shawn's Chill ATS free-tool sign-up (creates a CRM lead).
+      let b; try { b = await request.json(); } catch { return Response.json({ error: "Bad request" }, { status: 400, headers: h }); }
+      try {
+        const r = await fetch("https://careers.chillats.com/free/signup", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tool: "cbf-interview-scorecard", src: "cbf", name: String(b.name || "").slice(0, 120), email: String(b.email || "").slice(0, 200), company: String(b.company || "").slice(0, 160), fax: String(b.fax || "") }),
+        });
+        const j = await r.json().catch(() => ({}));
+        return Response.json(r.ok ? { ok: true } : { error: j.error || "Sign-up failed. Try again." }, { status: r.ok ? 200 : 400, headers: h });
+      } catch { return Response.json({ error: "Sign-up failed. Try again." }, { status: 502, headers: h }); }
+    }
     let body;
     try { body = await request.json(); } catch { return Response.json({ error: "Bad request" }, { status: 400, headers: h }); }
     const n = body && body.notes ? body.notes : {};

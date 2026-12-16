@@ -127,6 +127,9 @@ const fresh=()=>{const b=blank();if(TEST_MODE){b.name="Test Candidate";b.intervi
 const APP_VERSION="1797453241";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
+// LEAD CAPTURE: name/email/company before using the app, sent to Chill ATS. Keep false until Eric OKs collecting CBF members' emails.
+const LEAD_GATE=false;
+const USER_KEY="cbf-scorecard-user-v1";
 const DRAFT="cbf-scorecard-draft-v1";
 let s=fresh(),step=TEST_MODE?2:0,view="score";
 // Keeps notes from older versions of the app: maps the old 8 categories into the 3 CBF traits.
@@ -240,6 +243,7 @@ function nav(){
 
 function render(){
   $("#toggle").textContent="⌂ Home";$("#toggle").hidden=view==="list";
+  if(LEAD_GATE&&!localStorage.getItem(USER_KEY)) return renderGate();
   if(view==="list") return renderList();
   let h="";
   if(step===0){
@@ -302,6 +306,27 @@ function render(){
   saveDraft();
 }
 
+function renderGate(){
+  $("#toggle").hidden=true;
+  $("#app").innerHTML=`<h1 style="margin-top:32px">Welcome to the Interview Scorecard</h1><p class="hint">Free for CBF members. Tell us who you are to get started. You only do this once on this device.</p>
+   <label for="g_name">Your name</label><input id="g_name" autocomplete="name">
+   <label for="g_email">Email</label><input id="g_email" type="email" inputmode="email" autocomplete="email">
+   <label for="g_company">Company name</label><input id="g_company" autocomplete="organization">
+   <div style="position:absolute;left:-9999px" aria-hidden="true"><input id="g_fax" tabindex="-1" autocomplete="off"></div>
+   <p id="g_err" style="color:var(--bad);font-weight:600;min-height:1px"></p>
+   <button class="btn main" id="g_go" style="width:100%;padding:16px;font-size:18px">Start using the scorecard</button>
+   <p class="hint" style="font-size:13px">Your interview notes stay on your device. Hire Lead Chill may email you about hiring. Unsubscribe anytime.</p>`;
+}
+async function gateSubmit(btn){
+  const v=id=>document.getElementById(id).value.trim(), err=document.getElementById("g_err");
+  const d={name:v("g_name"),email:v("g_email"),company:v("g_company"),fax:v("g_fax")};
+  if(!d.name||!d.company){err.textContent="Please add your name and company.";return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){err.textContent="That email doesn't look right.";return}
+  btn.disabled=true;btn.textContent="One moment…";
+  try{const r=await fetch(AI_URL+"signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Something went wrong. Try again.");
+    localStorage.setItem(USER_KEY,JSON.stringify({name:d.name,email:d.email,company:d.company,at:Date.now()}));if(!s.interviewer)s.interviewer=d.name;render();scrollTo(0,0);
+  }catch(e){err.textContent=e.message;btn.disabled=false;btn.textContent="Start using the scorecard"}
+}
 function renderList(){
   const l=all().map(c=>({c,r:calc(c)})).sort((a,b)=>b.r.total-a.r.total);
   const unfinished=!all().some(c=>c.id===s.id)&&Object.values(s.notes||{}).some(v=>String(v).trim());
@@ -319,6 +344,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.mode){s.mode=t.dataset.mode;render();return}
   if(t.id==="start"||t.id==="retry"){startRec();return}
   if(t.id==="stop"){stopRec();return}
+  if(t.id==="g_go"){gateSubmit(t);return}
   if(t.id==="print"){window.print();return}
   if(t.id==="home"){view="list";render();scrollTo(0,0);return}
   if(t.id==="continue"){view="score";render();scrollTo(0,0);return}
