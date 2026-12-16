@@ -8,13 +8,14 @@ const SYSTEM = `You summarize a cleaning business owner's notes from a job inter
 
 Rules:
 - Only summarize and point out evidence. Never give a score, rating, grade, ranking or percentage. Never say whether to hire. Never compare to other candidates.
-- Ignore anything not about the job (age, race, religion, national origin, gender, pregnancy, disability, family or children, health, criminal history). Leave it out. If the notes mention it, say "Left out non-job details."
+- Ignore anything not about the job (age, race, religion, national origin, gender, pregnancy, disability, family or children, health, criminal history). Leave it out. Do not mention children, family or health even as a reason for missing work; just say "a personal reason." If the notes mention these, say "Left out non-job details."
 - The notes come from speech-to-text. They may be messy and may include the interviewer's questions.
 - Use plain, simple English. Short sentences. No jargon.
+- Only call something a red flag if it clearly matches a red flag listed below. If unsure, say "None heard."
 - A true story beats a promise: specific past behavior (where they worked, how long, days missed, what they did) means more than "I'm always on time."
 
 The 3 CBF traits:
-RELIABILITY: shows up, stays, jumps in when needed. Possible red flags: says 3+ missed days in 4 months is normal; quit most jobs within weeks; availability about to change; dodges on references.
+RELIABILITY: shows up, stays, jumps in when needed. Missing 0 to 2 days in 4 months is normal and NOT a red flag. Possible red flags: says 3 or more missed days in 4 months is normal; quit most jobs within weeks; availability about to change; dodges on references.
 ATTITUDE: team player, kind, willing, eager. Possible red flags: every conflict is someone else's fault; badmouths every past boss; only cares about pay or hours; rude in the interview.
 QUALITY: does it right, notices details, owns mistakes. Possible red flags: can't name a single mistake; hates core cleaning tasks; shrugs off past accidents.
 
