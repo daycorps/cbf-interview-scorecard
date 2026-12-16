@@ -103,8 +103,10 @@ const CATS=[
  {id:"safety",name:"Safety",w:2,listen:"A clean safety record.",qs:["How is your safety record at work?","Have you ever had an accident at work?"]}
 ];
 const WORDS=["","Poor","Weak","OK","Good","Great"];
+const MEAN=["","Red flag or a clear mismatch.","Vague or worrying answers.","Meets the bar. Nothing stands out.","Solid, believable answers with small gaps.","Specific examples. Exactly who you want."];
 const KEY="cbf-scorecard-candidates-v1";
-const FIRST=3, STEPS=FIRST+CATS.length+1;
+const FIRST=3, SCORE=FIRST+CATS.length, STEPS=SCORE+2;
+const FRAMED=window.self!==window.top;
 const $=q=>document.querySelector(q);
 const esc=t=>String(t??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -154,20 +156,27 @@ function render(){
     `<div class="note"><b>Check your state's "Ban the Box" law.</b> Many states and cities limit when you can ask about criminal history. Often it's not until after a job offer. <a href="https://www.findlaw.com/employment/hiring-process/ban-the-box-laws-by-state.html" target="_blank" rel="noopener">Look up your state's law</a></div>`+nav();
   } else if(step===2){
     h=head("How do you want to take notes?","Pick one. You can always type extra notes too.")+
-    `<button class="choice ${s.mode==="type"?"on":""}" data-mode="type"><b>I'll type my own notes</b><span>Type notes and pick scores as you go.</span></button>
-     <button class="choice ${s.mode==="record"?"on":""}" data-mode="record"><b>Record and auto-fill my notes</b><span>Free. What's said on each question screen is written into that screen's notes. You still pick the scores.</span></button>
+    `<button class="choice ${s.mode==="type"?"on":""}" data-mode="type"><b>I'll type my own notes</b><span>Type notes as you go. You score everything at the end.</span></button>
+     <button class="choice ${s.mode==="record"?"on":""}" data-mode="record"><b>Record and auto-fill my notes</b><span>Free. What's said on each question screen is written into that screen's notes. You score everything at the end.</span></button>
      ${s.mode==="record"?(rec.on?`<p class="hint" style="margin-top:18px">Recording. Tap Next and ask the questions. Notes fill in on each screen. Press Stop at the top when you're done.</p>`:
        `<label class="check"><input type="checkbox" id="consent" ${s.consent?"checked":""}> The candidate agreed to have this interview recorded.</label>
         <p class="hint" style="font-size:14px">Some states require everyone's consent to record, so always ask first. Works in Chrome, Edge and Safari. No audio is saved.</p>
-        <button class="btn main" style="width:100%" id="start" ${s.consent?"":"disabled"}>● Start recording</button>`):""}`+nav();
+        ${FRAMED?`<div class="note" style="margin-top:0">Recording can't run in this preview window. It will work on the live website. For now, tap Next to see how it flows.</div>`:
+        `<button class="btn main" style="width:100%" id="start" ${s.consent?"":"disabled"}>● Start recording</button>`}`):""}`+nav();
   } else if(step<FIRST+CATS.length){
     const c=CATS[step-FIRST],v=s.scores[c.id],a=s.ai&&s.ai.cats[c.id];
     h=head(c.name,"Listen for: "+c.listen)+
     (a?`<div class="ai"><small>AI notes${a.suggested_score?` · suggested score ${a.suggested_score}`:""}</small>${esc(a.summary)}${(a.flags||[]).map(f=>`<div class="flag">⚑ ${esc(f)}</div>`).join("")}</div>`:"")+
     `<ul class="q">${c.qs.map(q=>`<li>${q}</li>`).join("")}</ul>
      <label for="note">Notes</label><textarea id="note" data-note="${c.id}" placeholder="What did they say?">${esc(s.notes[c.id])}</textarea>
-     <div class="lab">How did they do?</div>
-     <div class="scores">${[1,2,3,4,5].map(n=>`<button class="sc ${v===n?"on":""}" data-sc="${n}"><b>${n}</b><small>${WORDS[n]}</small></button>`).join("")}</div>`+nav();
+     <p class="hint" style="font-size:15px">No scoring yet. You'll score every category at the end, after reading your notes.</p>`+nav();
+  } else if(step===SCORE){
+    h=head("Score the interview","Read your notes for each one, then tap a score.")+
+    `<div class="ai" style="background:var(--soft);color:var(--ink)"><small style="color:var(--muted)">What the scores mean</small>${[5,4,3,2,1].map(n=>`<div style="font-size:15px;margin:3px 0"><b>${n} ${WORDS[n]}:</b> ${MEAN[n]}</div>`).join("")}</div>`+
+    CATS.map(c=>{const v=s.scores[c.id];return `<div style="padding:22px 0;border-bottom:1px solid var(--line)">
+      <div style="font-size:20px;font-weight:700;margin-bottom:6px">${c.name}</div>
+      <div style="font-size:16px;color:${s.notes[c.id]?"var(--ink)":"var(--muted)"};margin-bottom:14px;white-space:pre-wrap">${s.notes[c.id]?esc(s.notes[c.id]):"No notes."}</div>
+      <div class="scores">${[1,2,3,4,5].map(n=>`<button class="sc ${v===n?"on":""}" data-cat="${c.id}" data-sc="${n}"><b>${n}</b><small>${WORDS[n]}</small></button>`).join("")}</div></div>`}).join("")+nav();
   } else {
     const r=calc(s);
     h=head("Result","")+
@@ -205,7 +214,7 @@ document.addEventListener("click",e=>{
     if(d>0&&step===0&&!s.name.trim()){toast("Add the candidate's name");$("#name").focus();return}
     step=Math.max(0,Math.min(STEPS-1,step+d));render();scrollTo(0,0);return}
   if(t.dataset.ko){const i=+t.dataset.ko,v=t.dataset.v==="1";s.ko[i]=s.ko[i]===v?null:v;render();return}
-  if(t.dataset.sc){const c=CATS[step-FIRST].id,n=+t.dataset.sc;s.scores[c]=s.scores[c]===n?undefined:n;render();return}
+  if(t.dataset.sc){const c=t.dataset.cat,n=+t.dataset.sc,y=scrollY;s.scores[c]=s.scores[c]===n?undefined:n;render();scrollTo(0,y);return}
   if(t.id==="save"){const l=all();if(!s.id)s.id=Date.now().toString(36);const i=l.findIndex(x=>x.id===s.id);i>=0?l[i]=structuredClone(s):l.push(structuredClone(s));store(l);toast("Saved "+s.name);return}
   if(t.id==="new"){s=fresh();step=TEST_MODE?2:0;render();scrollTo(0,0);return}
   if(t.dataset.open){const c=all().find(x=>x.id===t.dataset.open);if(c){s=Object.assign(blank(),structuredClone(c));step=STEPS-1;view="score";render();scrollTo(0,0)}return}
