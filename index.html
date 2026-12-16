@@ -124,7 +124,7 @@ const blank=()=>({id:null,name:"",date:today(),interviewer:"",type:"In person",p
 // TEST MODE: pre-fills pages 1 and 2 so testing starts at page 3. Set to false before launch to CBF members.
 const TEST_MODE=true;
 const fresh=()=>{const b=blank();if(TEST_MODE){b.name="Test Candidate";b.interviewer="Tester";b.ko=KO.map(()=>true)}return b};
-const APP_VERSION="1797453081";
+const APP_VERSION="1797453152";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
 const DRAFT="cbf-scorecard-draft-v1";
@@ -239,7 +239,7 @@ function nav(){
 }
 
 function render(){
-  $("#toggle").textContent=view==="score"?"Saved candidates":"Back to scoring";
+  $("#toggle").textContent="Home · Saved candidates";$("#toggle").hidden=view==="list";
   if(view==="list") return renderList();
   let h="";
   if(step===0){
@@ -295,8 +295,12 @@ function render(){
 
 function renderList(){
   const l=all().map(c=>({c,r:calc(c)})).sort((a,b)=>b.r.total-a.r.total);
-  $("#app").innerHTML=`<h1 style="margin-top:32px">Saved candidates</h1><p class="hint">Saved in this browser only. Best score first.</p>`+
-   (l.length?l.map(({c,r})=>`<button class="card" data-open="${esc(c.id)}"><div>${esc(c.name)}<small>${esc(c.date)} · <span style="color:${r.color}">${r.label}</span></small></div><strong>${r.total}</strong></button><button class="del" data-del="${esc(c.id)}">Delete</button>`).join(""):`<div class="empty">No one saved yet.</div>`);
+  const unfinished=!all().some(c=>c.id===s.id)&&Object.values(s.notes||{}).some(v=>String(v).trim());
+  $("#app").innerHTML=`<h1 style="margin-top:32px">Your interviews</h1>
+   <button class="btn main" id="new" style="width:100%;margin:8px 0 10px;font-size:18px;padding:16px">+ Start a new interview</button>
+   ${unfinished?`<button class="btn" id="continue" style="width:100%;margin-bottom:10px">Continue unfinished interview${s.name?": "+esc(s.name):""}</button>`:""}
+   <h2 style="font-size:18px;margin:22px 0 4px">Saved candidates</h2><p class="hint" style="margin-top:0">Everything you saved is here. Tap a name to open it. Saved in this browser only.</p>`+
+   (l.length?l.map(({c,r})=>`<button class="card" data-open="${esc(c.id)}"><div>${esc(c.name)}<small>${esc(c.date)} · <span style="color:${r.color}">${r.label}</span> · Open ›</small></div><strong>${r.total}</strong></button><button class="del" data-del="${esc(c.id)}">Delete</button>`).join(""):`<div class="empty">No one saved yet.</div>`);
 }
 
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.f)s[t.dataset.f]=t.value;if(t.dataset.note)s.notes[t.dataset.note]=t.value;saveDraft()});
@@ -306,6 +310,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.mode){s.mode=t.dataset.mode;render();return}
   if(t.id==="start"||t.id==="retry"){startRec();return}
   if(t.id==="stop"){stopRec();return}
+  if(t.id==="continue"){view="score";render();scrollTo(0,0);return}
   if(t.id==="copyai"){copyAI();return}
   if(t.id==="getai"){getAI(t);return}
   if(t.id==="toggle"){view=view==="score"?"list":"score";render();scrollTo(0,0);return}
@@ -317,8 +322,8 @@ document.addEventListener("click",e=>{
     step=Math.max(0,Math.min(STEPS-1,step+d));render();scrollTo(0,0);return}
   if(t.dataset.ko){const i=+t.dataset.ko,v=t.dataset.v==="1";s.ko[i]=s.ko[i]===v?null:v;render();return}
   if(t.dataset.sc){const c=t.dataset.cat,n=+t.dataset.sc,y=scrollY;s.scores[c]=s.scores[c]===n?undefined:n;render();scrollTo(0,y);return}
-  if(t.id==="save"){const l=all();if(!s.id)s.id=Date.now().toString(36);const i=l.findIndex(x=>x.id===s.id);i>=0?l[i]=structuredClone(s):l.push(structuredClone(s));store(l);toast("Saved. Find it under Saved candidates at the top.");return}
-  if(t.id==="new"){if(rec.status==="on")stopRec();s=fresh();step=TEST_MODE?2:0;render();scrollTo(0,0);return}
+  if(t.id==="save"){const l=all();if(!s.id)s.id=Date.now().toString(36);const i=l.findIndex(x=>x.id===s.id);i>=0?l[i]=structuredClone(s):l.push(structuredClone(s));store(l);toast("Saved. It is on your Home screen.");return}
+  if(t.id==="new"){if(rec.status==="on")stopRec();s=fresh();step=TEST_MODE?2:0;view="score";saveDraft();render();scrollTo(0,0);return}
   if(t.dataset.open){const c=all().find(x=>x.id===t.dataset.open);if(c){s=Object.assign(blank(),structuredClone(c));step=STEPS-1;view="score";render();scrollTo(0,0)}return}
   if(t.dataset.del){if(t.dataset.armed){store(all().filter(x=>x.id!==t.dataset.del));renderList();toast("Deleted")}else{t.dataset.armed="1";t.textContent="Tap again to delete"}return}
 });
@@ -374,6 +379,7 @@ async function startRec(){
 function showRec(){$("#rec").hidden=rec.status!=="on";if(rec.status!=="on")clearInterval(rec.timer)}
 function stopRec(){rec.status="idle";showRec();try{rec.r&&rec.r.stop()}catch{};toast("Recording stopped");render()}
 if(TEST_MODE)$("#tm").textContent="TEST MODE";
+if(all().length)view="list";
 render();
 }
 </script>
