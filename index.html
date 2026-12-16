@@ -122,9 +122,9 @@ const esc=t=>String(t??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const blank=()=>({id:null,name:"",date:today(),interviewer:"",type:"In person",pay:"",contact:"",ko:KO.map(()=>null),scores:{},notes:{},strength:"",concern:"",next:"",aiSummary:"",mode:"type",consent:false,transcript:"",ai:null});
 // TEST MODE: pre-fills pages 1 and 2 so testing starts at page 3. Set to false before launch to CBF members.
-const TEST_MODE=true;
+const TEST_MODE=false;
 const fresh=()=>{const b=blank();if(TEST_MODE){b.name="Test Candidate";b.interviewer="Tester";b.ko=KO.map(()=>true)}return b};
-const APP_VERSION="1797453241";
+const APP_VERSION="1797453998";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
 // LEAD CAPTURE: name/email/company before using the app, sent to Chill ATS. Keep false until Eric OKs collecting CBF members' emails.
