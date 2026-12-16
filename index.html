@@ -180,8 +180,9 @@ ${scrub(s.notes[c.id])}`).join("\n")}`;
 }
 const AI_URL="https://cbf-scorecard-ai.sday-cb6.workers.dev/";
 function aiBox(){
-  if(!s.aiSummary)return "";
-  return `<div style="background:#f3efff;border:2px solid #7c5cff;border-radius:12px;padding:14px;margin-top:12px"><div style="font-weight:800;color:#5b3fd6;letter-spacing:.3px">✦ AI SUMMARY</div><div style="font-size:14px;font-weight:700;color:#5b3fd6;margin:2px 0 10px">You must score this yourself. AI can be wrong, so check it against your own notes.</div><div style="white-space:pre-wrap;font-size:15px;line-height:1.55;color:var(--ink)">${esc(s.aiSummary)}</div></div>`;
+  const a=s.aiSummary; if(!a||typeof a!=="object")return "";
+  const li=(icon,col,t)=>`<li style="display:flex;gap:8px;margin:4px 0"><span style="color:${col};font-weight:700;flex:none">${icon}</span><span>${esc(t)}</span></li>`;
+  return `<div style="background:#f6f3ff;border:2px solid #7c5cff;border-radius:12px;padding:14px;margin-top:12px"><div style="font-weight:800;color:#5b3fd6">✦ AI SUMMARY</div><div style="font-size:14px;color:#5b3fd6;margin:2px 0 6px">You score it yourself. AI can be wrong.</div>${CATS.map(c=>{const t=a[c.id]||{facts:[],flags:[],check:""};return `<div style="background:#fff;border-radius:10px;padding:10px 12px;margin-top:10px"><div style="font-weight:700;font-size:17px;margin-bottom:4px">${c.name}</div><ul style="list-style:none;margin:0;padding:0;font-size:15px;line-height:1.4">${t.facts.map(f=>li("✓","var(--good)",f)).join("")||li("–","var(--muted)","No clear facts given")}${t.flags.map(f=>li("⚠","var(--bad)",f)).join("")}${t.check?li("?","#5b3fd6","Check: "+t.check):""}</ul></div>`}).join("")}</div>`;
 }
 async function getAI(btn){
   const scrub=t=>{let x=String(t||"");[s.name,...String(s.name||"").split(/\s+/).filter(w=>w.length>2),s.contact].filter(Boolean).forEach(n=>{x=x.split(n).join("the candidate")});return x};
@@ -192,8 +193,8 @@ async function getAI(btn){
   try{
     const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({notes})});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.summary)throw new Error(j.error||"The AI summary isn't available right now. Try again in a minute.");
-    s.aiSummary=j.summary.trim();saveDraft();out.innerHTML=aiBox();btn.textContent="Redo AI summary";
+    if(!r.ok||!j.traits)throw new Error(j.error||"The AI summary isn't available right now. Try again in a minute.");
+    s.aiSummary=j.traits;saveDraft();out.innerHTML=aiBox();btn.textContent="Redo AI summary";
     out.scrollIntoView({behavior:"smooth",block:"start"});
   }catch(e){
     out.innerHTML=`<div class="note" style="margin-top:10px">${esc(e.message&&!/fetch/i.test(e.message)?e.message:"Couldn't reach the AI. Check your internet and try again.")} <button class="btn" id="copyai" style="margin-top:8px;width:100%">Or copy notes to use in Claude or ChatGPT</button></div>`;

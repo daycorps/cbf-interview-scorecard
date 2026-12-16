@@ -19,17 +19,14 @@ RELIABILITY: shows up, stays, jumps in when needed. Missing 0 to 2 days in 4 mon
 ATTITUDE: team player, kind, willing, eager. Possible red flags: every conflict is someone else's fault; badmouths every past boss; only cares about pay or hours; rude in the interview.
 QUALITY: does it right, notices details, owns mistakes. Possible red flags: can't name a single mistake; hates core cleaning tasks; shrugs off past accidents.
 
-Reply in exactly this format, for each trait in order Reliability, Attitude, Quality:
+Reply with ONLY valid JSON, no other text, in exactly this shape:
+{"rel":{"facts":[],"flags":[],"check":""},"att":{"facts":[],"flags":[],"check":""},"qual":{"facts":[],"flags":[],"check":""}}
 
-RELIABILITY
-What they said: (1-2 sentences)
-Specifics: (facts or short quotes, or "None given")
-Red flags: (or "None heard")
-Ask or check: (one follow-up question or reference check)
-
-(then ATTITUDE and QUALITY the same way)
-
-End with this exact line: Scoring and the hiring decision are yours.`;
+rel = Reliability, att = Attitude, qual = Quality.
+- facts: 1 to 3 key facts the candidate actually gave. Each under 10 words. Plain words. Example: "5 years at ABC Cleaning".
+- flags: red flags that clearly match the list above, each under 10 words. Use [] if none.
+- check: one short follow-up question or reference check, under 12 words.
+Never include scores, ratings or hire advice.`;
 
 function cors(origin) {
   const ok = ALLOWED.includes(origin);
@@ -55,10 +52,21 @@ export default {
     try {
       const out = await env.AI.run(MODEL, {
         messages: [{ role: "system", content: SYSTEM }, { role: "user", content: user }],
-        max_tokens: 900,
+        max_tokens: 700,
+        response_format: { type: "json_object" },
         temperature: 0.2,
       });
-      return Response.json({ summary: (out && out.response) || "" }, { headers: h });
+      let raw = out && out.response;
+      let data = null;
+      if (raw && typeof raw === "object") data = raw;
+      else { const m = String(raw || "").match(/\{[\s\S]*\}/); try { data = m ? JSON.parse(m[0]) : null; } catch { data = null; } }
+      const clean = (t) => (t && typeof t === "object") ? {
+        facts: (Array.isArray(t.facts) ? t.facts : []).map(String).filter(Boolean).slice(0, 3),
+        flags: (Array.isArray(t.flags) ? t.flags : []).map(String).filter((x) => x && !/^none/i.test(x)).slice(0, 3),
+        check: String(t.check || ""),
+      } : { facts: [], flags: [], check: "" };
+      if (!data) return Response.json({ error: "The AI gave a messy answer. Tap Try again." }, { status: 502, headers: h });
+      return Response.json({ traits: { rel: clean(data.rel), att: clean(data.att), qual: clean(data.qual) } }, { headers: h });
     } catch (e) {
       const busy = /limit|quota|neuron|429/i.test(String(e));
       return Response.json({ error: busy ? "The free AI limit for today was reached. Try again tomorrow." : "The AI summary isn't available right now. Try again in a minute." }, { status: 503, headers: h });
