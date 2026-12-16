@@ -75,17 +75,22 @@ textarea{min-height:110px;resize:vertical}
 .flag{color:var(--bad);font-size:15px;margin-top:6px}
 details{margin:18px 0;color:var(--muted);font-size:15px}
 details div{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px;margin-top:8px;max-height:300px;overflow:auto;color:var(--ink)}
+.help{border:2px solid var(--accent);border-radius:14px;padding:18px 20px;margin:18px 0;background:#f5f9fe}
+.help h3{margin:0 0 8px;font-size:19px}
+.help ol{margin:8px 0 14px;padding-left:22px}
+.help li{margin:6px 0;font-size:17px}
+.recnote{display:flex;gap:10px;align-items:center;background:#fdeeee;color:#7a2320;border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:16px}
 .empty{color:var(--muted);text-align:center;padding:50px 0}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.show{opacity:1}
-@media(max-width:480px){h1{font-size:26px}.sc{height:70px}.sc small{font-size:11px}.yn{flex-direction:column;align-items:flex-start}}
+@media(max-width:480px){.rx{display:none}h1{font-size:26px}.sc{height:70px}.sc small{font-size:11px}.yn{flex-direction:column;align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{header,.nav,.lnk,.bar,.step{display:none!important}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><b>Interview Scorecard<span id="tm" style="margin-left:10px;font-size:12px;color:var(--warn);font-weight:600"></span></b><button class="lnk" id="toggle">Saved candidates</button></div></header>
-<div class="rec" id="rec" hidden><div class="wrap"><span><span class="dot"></span>Recording <span id="clock">0:00</span></span><button id="stop">Stop recording</button></div></div>
+<div class="rec" id="rec" hidden><div class="wrap"><span><span class="dot"></span>Recording <span id="clock">0:00</span><span class="rx"> · notes fill in on each screen</span></span><button id="stop">Stop recording</button></div></div>
 <main class="wrap" id="app"></main>
 <div class="toast" id="toast"></div>
 
@@ -114,7 +119,10 @@ const blank=()=>({id:null,name:"",date:today(),interviewer:"",type:"In person",p
 // TEST MODE: pre-fills pages 1 and 2 so testing starts at page 3. Set to false before launch to CBF members.
 const TEST_MODE=true;
 const fresh=()=>{const b=blank();if(TEST_MODE){b.name="Test Candidate";b.interviewer="Tester";b.ko=KO.map(()=>true)}return b};
+const DRAFT="cbf-scorecard-draft-v1";
 let s=fresh(),step=TEST_MODE?2:0,view="score";
+try{const d=JSON.parse(localStorage.getItem(DRAFT));if(d&&d.s){s=Object.assign(blank(),d.s);step=d.step||0}}catch{}
+function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({s,step}))}catch{}}
 
 function all(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
 function store(l){try{localStorage.setItem(KEY,JSON.stringify(l))}catch{}}
@@ -145,27 +153,24 @@ function render(){
   if(view==="list") return renderList();
   let h="";
   if(step===0){
-    h=head("Who are you interviewing?","Just the basics. Name is the only must.")+
+    h=head("Who are you interviewing?","Go one screen at a time during the interview. Your answers save on this device as you go, so a refresh won't lose anything.")+
     `<label for="name">Candidate name</label><input id="name" data-f="name" value="${esc(s.name)}" autocomplete="off">
      <label for="date">Date</label><input id="date" type="date" data-f="date" value="${esc(s.date)}">
      <label for="interviewer">Your name</label><input id="interviewer" data-f="interviewer" value="${esc(s.interviewer)}">
      <label for="type">Interview type</label><select id="type" data-f="type">${["Phone screen","In person","Working interview"].map(o=>`<option ${s.type===o?"selected":""}>${o}</option>`).join("")}</select>`+nav();
   } else if(step===1){
-    h=head("Quick checks","A \"No\" on any of these usually ends the interview.")+
+    h=head("Quick checks","Ask these first. Tap Yes or No for each. A \"No\" usually ends the interview.")+
     KO.map((k,i)=>`<div class="yn"><span>${k}</span><div><button class="pick y ${s.ko[i]===true?"on":""}" data-ko="${i}" data-v="1">Yes</button><button class="pick n ${s.ko[i]===false?"on":""}" data-ko="${i}" data-v="0">No</button></div></div>`).join("")+
     `<div class="note"><b>Check your state's "Ban the Box" law.</b> Many states and cities limit when you can ask about criminal history. Often it's not until after a job offer. <a href="https://www.findlaw.com/employment/hiring-process/ban-the-box-laws-by-state.html" target="_blank" rel="noopener">Look up your state's law</a></div>`+nav();
   } else if(step===2){
-    h=head("How do you want to take notes?","Pick one. You can always type extra notes too.")+
-    `<button class="choice ${s.mode==="type"?"on":""}" data-mode="type"><b>I'll type my own notes</b><span>Type notes as you go. You score everything at the end.</span></button>
-     <button class="choice ${s.mode==="record"?"on":""}" data-mode="record"><b>Record and auto-fill my notes</b><span>Free. What's said on each question screen is written into that screen's notes. You score everything at the end.</span></button>
-     ${s.mode==="record"?(rec.on?`<p class="hint" style="margin-top:18px">Recording. Tap Next and ask the questions. Notes fill in on each screen. Press Stop at the top when you're done.</p>`:
-       `<label class="check"><input type="checkbox" id="consent" ${s.consent?"checked":""}> The candidate agreed to have this interview recorded.</label>
-        <p class="hint" style="font-size:14px">Some states require everyone's consent to record, so always ask first. Works in Chrome, Edge and Safari. No audio is saved.</p>
-        ${FRAMED?`<div class="note" style="margin-top:0">Recording can't run in this preview window. It will work on the live website. For now, tap Next to see how it flows.</div>`:
-        `<button class="btn main" style="width:100%" id="start" ${s.consent?"":"disabled"}>● Start recording</button>`}`):""}`+nav();
+    h=head("How do you want to take notes?","Pick one. Either way, you score everything at the end.")+
+    `<button class="choice ${s.mode==="type"?"on":""}" data-mode="type"><b>I'll type my own notes</b><span>Type short notes on each question screen.</span></button>
+     <button class="choice ${s.mode==="record"?"on":""}" data-mode="record"><b>Record and auto-fill my notes</b><span>Free. Your device listens and types what's said into the notes of whichever question screen is open.</span></button>
+     ${s.mode==="record"?recPanel():""}`+nav();
   } else if(step<FIRST+CATS.length){
     const c=CATS[step-FIRST],v=s.scores[c.id],a=s.ai&&s.ai.cats[c.id];
     h=head(c.name,"Listen for: "+c.listen)+
+    (rec.status==="on"?`<div class="recnote"><span class="dot"></span><span>Recording. What's said now goes into this screen's notes. Tap Next when you move to the next topic.</span></div>`:"")+
     (a?`<div class="ai"><small>AI notes${a.suggested_score?` · suggested score ${a.suggested_score}`:""}</small>${esc(a.summary)}${(a.flags||[]).map(f=>`<div class="flag">⚑ ${esc(f)}</div>`).join("")}</div>`:"")+
     `<ul class="q">${c.qs.map(q=>`<li>${q}</li>`).join("")}</ul>
      <label for="note">Notes</label><textarea id="note" data-note="${c.id}" placeholder="What did they say?">${esc(s.notes[c.id])}</textarea>
@@ -193,6 +198,7 @@ function render(){
      <div style="text-align:center;margin:0 0 60px"><button class="lnk" id="new">Start a new candidate</button></div>`;
   }
   $("#app").innerHTML=h;
+  saveDraft();
 }
 
 function renderList(){
@@ -201,50 +207,78 @@ function renderList(){
    (l.length?l.map(({c,r})=>`<button class="card" data-open="${esc(c.id)}"><div>${esc(c.name)}<small>${esc(c.date)} · <span style="color:${r.color}">${r.label}</span></small></div><strong>${r.total}</strong></button><button class="del" data-del="${esc(c.id)}">Delete</button>`).join(""):`<div class="empty">No one saved yet.</div>`);
 }
 
-document.addEventListener("input",e=>{const t=e.target;if(t.dataset.f)s[t.dataset.f]=t.value;if(t.dataset.note)s.notes[t.dataset.note]=t.value});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.f)s[t.dataset.f]=t.value;if(t.dataset.note)s.notes[t.dataset.note]=t.value;saveDraft()});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset.f)s[t.dataset.f]=t.value;if(t.id==="consent"){s.consent=t.checked;render()}});
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.mode){s.mode=t.dataset.mode;render();return}
-  if(t.id==="start"){startRec();return}
+  if(t.id==="start"||t.id==="retry"){startRec();return}
   if(t.id==="stop"){stopRec();return}
   if(t.id==="toggle"){view=view==="score"?"list":"score";render();scrollTo(0,0);return}
   if(t.dataset.go){
     const d=+t.dataset.go;
     if(d>0&&step===0&&!s.name.trim()){toast("Add the candidate's name");$("#name").focus();return}
+    if(d>0&&step===2&&s.mode==="record"&&rec.status!=="on"&&!FRAMED){toast("Tap Start recording first, or pick \"I'll type my own notes\"");return}
+    if(d>0&&step===SCORE-1&&rec.status==="on"){stopRec()}
     step=Math.max(0,Math.min(STEPS-1,step+d));render();scrollTo(0,0);return}
   if(t.dataset.ko){const i=+t.dataset.ko,v=t.dataset.v==="1";s.ko[i]=s.ko[i]===v?null:v;render();return}
   if(t.dataset.sc){const c=t.dataset.cat,n=+t.dataset.sc,y=scrollY;s.scores[c]=s.scores[c]===n?undefined:n;render();scrollTo(0,y);return}
-  if(t.id==="save"){const l=all();if(!s.id)s.id=Date.now().toString(36);const i=l.findIndex(x=>x.id===s.id);i>=0?l[i]=structuredClone(s):l.push(structuredClone(s));store(l);toast("Saved "+s.name);return}
-  if(t.id==="new"){s=fresh();step=TEST_MODE?2:0;render();scrollTo(0,0);return}
+  if(t.id==="save"){const l=all();if(!s.id)s.id=Date.now().toString(36);const i=l.findIndex(x=>x.id===s.id);i>=0?l[i]=structuredClone(s):l.push(structuredClone(s));store(l);toast("Saved. Find it under Saved candidates at the top.");return}
+  if(t.id==="new"){if(rec.status==="on")stopRec();s=fresh();step=TEST_MODE?2:0;render();scrollTo(0,0);return}
   if(t.dataset.open){const c=all().find(x=>x.id===t.dataset.open);if(c){s=Object.assign(blank(),structuredClone(c));step=STEPS-1;view="score";render();scrollTo(0,0)}return}
   if(t.dataset.del){if(t.dataset.armed){store(all().filter(x=>x.id!==t.dataset.del));renderList();toast("Deleted")}else{t.dataset.armed="1";t.textContent="Tap again to delete"}return}
 });
 // ---- Recording: the browser turns speech into text; text lands in the notes of the screen you're on ----
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const rec={on:false,r:null,start:0,timer:null};
+const rec={status:"idle",r:null,start:0,timer:null};
 function addText(txt){
   s.transcript=(s.transcript?s.transcript+" ":"")+txt;
   if(step>=FIRST&&step<FIRST+CATS.length){
     const id=CATS[step-FIRST].id;
-    s.notes[id]=(s.notes[id]?s.notes[id]+" ":"")+txt;
+    s.notes[id]=(s.notes[id]?s.notes[id]+" ":"")+txt;saveDraft();
     const ta=document.querySelector('textarea[data-note="'+id+'"]');
     if(ta&&document.activeElement!==ta)ta.value=s.notes[id];
   }
 }
-function startRec(){
-  if(!SR){toast("Recording needs Chrome, Edge or Safari");return}
-  rec.on=true;rec.start=Date.now();
+const UA=navigator.userAgent;
+const DEVICE=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(UA)?"android":(/Safari/.test(UA)&&!/Chrome|Chromium|Edg/.test(UA))?"macsafari":"desktop";
+const FIX={
+  desktop:["Look at the far left of the web address bar at the top of the window.","Click the small icon there. It looks like two sliders or a lock.","Find <b>Microphone</b> and switch it to <b>Allow</b> (or turn it on).","Come back here and tap <b>Try again</b>."],
+  macsafari:["In the menu bar at the very top of your screen, click <b>Safari</b>.","Click <b>Settings for This Website</b>.","Next to <b>Microphone</b>, choose <b>Allow</b>.","Tap <b>Try again</b> below."],
+  ios:["Tap <b>aA</b> (or the page icon) at the left of the address bar.","Tap <b>Website Settings</b>.","Set <b>Microphone</b> to <b>Allow</b>.","Tap <b>Try again</b> below."],
+  android:["Tap the small icon at the left of the web address.","Tap <b>Permissions</b>.","Turn on <b>Microphone</b>.","Tap <b>Try again</b> below."]
+};
+function recPanel(){
+  if(rec.status==="on")return `<div class="recnote" style="margin-top:18px"><span class="dot"></span><span>Recording. Tap <b>Next</b> to go to the first question. Notes fill in by themselves. The red bar at the top has a Stop button.</span></div>`;
+  const consent=`<label class="check"><input type="checkbox" id="consent" ${s.consent?"checked":""}> The candidate agreed to have this interview recorded.</label>
+    <p class="hint" style="font-size:14px;margin-bottom:16px">Ask before you record. Some states require everyone's consent. Only text is kept, never audio. Set your phone or laptop between you and the candidate.</p>`;
+  if(FRAMED)return consent+`<div class="note" style="margin-top:0">Recording can't run in this preview window. It works on the live website. For now, tap Next to see how it flows.</div>`;
+  if(!SR)return consent+`<div class="help"><h3>This browser can't record</h3>Open this page in <b>Google Chrome</b>, <b>Microsoft Edge</b> or <b>Safari</b>, or pick "I'll type my own notes".</div>`;
+  if(rec.status==="asking")return consent+`<div class="help"><h3>Click "Allow" on the pop-up</h3>Your browser is asking to use the microphone. Look near the top of the screen (on a phone, in the middle) and tap <b>Allow</b>.</div>`;
+  if(rec.status==="denied")return consent+`<div class="help"><h3>The microphone is blocked. Here's how to turn it on:</h3><ol>${FIX[DEVICE].map(x=>`<li>${x}</li>`).join("")}</ol>
+    <button class="btn main" style="width:100%" id="retry">Try again</button>
+    <p class="hint" style="font-size:14px;margin:12px 0 0">Still stuck? Make sure no other app (like Zoom) is using the microphone, or pick "I'll type my own notes".</p></div>`;
+  return consent+`<p class="hint" style="font-size:15px;margin-bottom:12px">When you tap Start, your browser will ask to use the microphone. Tap <b>Allow</b>.</p>
+    <button class="btn main" style="width:100%" id="start" ${s.consent?"":"disabled"}>${s.consent?"● Start recording":"Tick the box above to start"}</button>`;
+}
+async function startRec(){
+  if(!SR){render();return}
+  rec.status="asking";render();
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    st.getTracks().forEach(t=>t.stop());
+  }catch(e){rec.status="denied";render();return}
   const r=new SR();r.continuous=true;r.interimResults=false;r.lang="en-US";
   r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)addText(e.results[i][0].transcript.trim())}};
-  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){rec.on=false;showRec();toast("Allow the microphone to record");render()}};
-  r.onend=()=>{if(rec.on){try{r.start()}catch{}}};
-  rec.r=r;try{r.start()}catch{rec.on=false;toast("Could not start the microphone");return}
+  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){rec.status="denied";showRec();render()}};
+  r.onend=()=>{if(rec.status==="on"){try{r.start()}catch{}}};
+  rec.r=r;try{r.start()}catch{rec.status="denied";render();return}
+  rec.status="on";rec.start=Date.now();
   rec.timer=setInterval(()=>{const sec=Math.floor((Date.now()-rec.start)/1000);$("#clock").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")},1000);
   showRec();render();
 }
-function showRec(){$("#rec").hidden=!rec.on;if(!rec.on)clearInterval(rec.timer)}
-function stopRec(){rec.on=false;showRec();try{rec.r&&rec.r.stop()}catch{};toast("Recording stopped");render()}
+function showRec(){$("#rec").hidden=rec.status!=="on";if(rec.status!=="on")clearInterval(rec.timer)}
+function stopRec(){rec.status="idle";showRec();try{rec.r&&rec.r.stop()}catch{};toast("Recording stopped");render()}
 if(TEST_MODE)$("#tm").textContent="TEST MODE";
 render();
 }
