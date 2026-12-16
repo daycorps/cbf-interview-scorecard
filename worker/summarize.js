@@ -52,7 +52,8 @@ export default {
     try {
       const out = await env.AI.run(MODEL, {
         messages: [{ role: "system", content: SYSTEM }, { role: "user", content: user }],
-        max_tokens: 700,
+        max_tokens: 2000,
+        chat_template_kwargs: { enable_thinking: false },
         response_format: { type: "json_object" },
         temperature: 0.2,
       });
