@@ -85,7 +85,7 @@ details div{white-space:pre-wrap;background:var(--soft);border-radius:12px;paddi
 .toast.show{opacity:1}
 @media(max-width:480px){.rx{display:none}h1{font-size:26px}.sc{height:70px}.sc small{font-size:11px}.yn{flex-direction:column;align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{header,.nav,.lnk,.bar,.step{display:none!important}}
+@media print{header,.nav,.lnk,.bar,.step,.whatnext{display:none!important}}
 </style>
 </head>
 <body>
@@ -124,7 +124,7 @@ const blank=()=>({id:null,name:"",date:today(),interviewer:"",type:"In person",p
 // TEST MODE: pre-fills pages 1 and 2 so testing starts at page 3. Set to false before launch to CBF members.
 const TEST_MODE=true;
 const fresh=()=>{const b=blank();if(TEST_MODE){b.name="Test Candidate";b.interviewer="Tester";b.ko=KO.map(()=>true)}return b};
-const APP_VERSION="1797453152";
+const APP_VERSION="1797453241";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
 const DRAFT="cbf-scorecard-draft-v1";
@@ -286,8 +286,17 @@ function render(){
      <label for="next">Next step</label><select id="next" data-f="next">${["","Working interview","Check references","Make an offer","Decline"].map(o=>`<option value="${o}" ${s.next===o?"selected":""}>${o||"Choose one"}</option>`).join("")}</select>
      <p class="hint" style="font-size:14px">85+ Strong hire · 70 to 84 Hire · 55 to 69 Maybe · under 55 Pass</p>
      <div class="note" style="margin-bottom:14px"><b>You make the hiring decision, not this tool.</b> The score is a guide for your judgment. Some states and cities (for example Illinois, Colorado, California and New York City) have rules on using AI or automated tools in hiring, and federal anti-discrimination laws always apply. If you use AI to record, summarize or score interviews, check your local rules first. This is not legal advice.</div>
-     <div class="nav" style="margin-bottom:14px"><button class="btn" data-go="-1">Back</button><button class="btn main" id="save">Save candidate</button></div>
-     <div style="text-align:center;margin:0 0 60px"><button class="lnk" id="new">Start a new candidate</button></div>`;
+     <div class="whatnext" style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
+       <h2 style="font-size:18px;margin:0 0 4px">What's next?</h2>
+       <p class="hint" style="margin:0 0 12px">${all().some(c=>c.id===s.id)?"This candidate is saved. Changed something? Tap Save again.":"Not saved yet. Tap Save so you don't lose it."}</p>
+       <div style="display:grid;gap:10px;margin-bottom:60px">
+         <button class="btn main" id="save" style="padding:14px">✓ Save candidate</button>
+         <button class="btn" data-go="-1" style="padding:14px">✎ Review scores, notes & AI summary</button>
+         <button class="btn" id="print" style="padding:14px">🖨 Print or save as PDF</button>
+         <button class="btn" id="home" style="padding:14px">⌂ Home · all saved candidates</button>
+         <button class="btn" id="new" style="padding:14px">+ Start a new interview</button>
+       </div>
+     </div>`;
   }
   $("#app").innerHTML=h;
   saveDraft();
@@ -310,6 +319,8 @@ document.addEventListener("click",e=>{
   if(t.dataset.mode){s.mode=t.dataset.mode;render();return}
   if(t.id==="start"||t.id==="retry"){startRec();return}
   if(t.id==="stop"){stopRec();return}
+  if(t.id==="print"){window.print();return}
+  if(t.id==="home"){view="list";render();scrollTo(0,0);return}
   if(t.id==="continue"){view="score";render();scrollTo(0,0);return}
   if(t.id==="copyai"){copyAI();return}
   if(t.id==="getai"){getAI(t);return}
@@ -322,7 +333,7 @@ document.addEventListener("click",e=>{
     step=Math.max(0,Math.min(STEPS-1,step+d));render();scrollTo(0,0);return}
   if(t.dataset.ko){const i=+t.dataset.ko,v=t.dataset.v==="1";s.ko[i]=s.ko[i]===v?null:v;render();return}
   if(t.dataset.sc){const c=t.dataset.cat,n=+t.dataset.sc,y=scrollY;s.scores[c]=s.scores[c]===n?undefined:n;render();scrollTo(0,y);return}
-  if(t.id==="save"){const l=all();if(!s.id)s.id=Date.now().toString(36);const i=l.findIndex(x=>x.id===s.id);i>=0?l[i]=structuredClone(s):l.push(structuredClone(s));store(l);toast("Saved. It is on your Home screen.");return}
+  if(t.id==="save"){const l=all();if(!s.id)s.id=Date.now().toString(36);const i=l.findIndex(x=>x.id===s.id);i>=0?l[i]=structuredClone(s):l.push(structuredClone(s));store(l);toast("Saved. It is on your Home screen.");render();return}
   if(t.id==="new"){if(rec.status==="on")stopRec();s=fresh();step=TEST_MODE?2:0;view="score";saveDraft();render();scrollTo(0,0);return}
   if(t.dataset.open){const c=all().find(x=>x.id===t.dataset.open);if(c){s=Object.assign(blank(),structuredClone(c));step=STEPS-1;view="score";render();scrollTo(0,0)}return}
   if(t.dataset.del){if(t.dataset.armed){store(all().filter(x=>x.id!==t.dataset.del));renderList();toast("Deleted")}else{t.dataset.armed="1";t.textContent="Tap again to delete"}return}
