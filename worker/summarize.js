@@ -1,0 +1,66 @@
+// Cloudflare Worker: free AI summary of interview notes for the CBF scorecard.
+// Summarize only. It never scores or recommends hiring. Runs on Workers AI's free daily allowance.
+const ALLOWED = ["https://daycorps.github.io"];
+const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
+const MAX_NOTE = 6000;
+
+const SYSTEM = `You summarize a cleaning business owner's notes from a job interview for a cleaning technician.
+
+Rules:
+- Only summarize and point out evidence. Never give a score, rating, grade, ranking or percentage. Never say whether to hire. Never compare to other candidates.
+- Ignore anything not about the job (age, race, religion, national origin, gender, pregnancy, disability, family or children, health, criminal history). Leave it out. If the notes mention it, say "Left out non-job details."
+- The notes come from speech-to-text. They may be messy and may include the interviewer's questions.
+- Use plain, simple English. Short sentences. No jargon.
+- A true story beats a promise: specific past behavior (where they worked, how long, days missed, what they did) means more than "I'm always on time."
+
+The 3 CBF traits:
+RELIABILITY: shows up, stays, jumps in when needed. Possible red flags: says 3+ missed days in 4 months is normal; quit most jobs within weeks; availability about to change; dodges on references.
+ATTITUDE: team player, kind, willing, eager. Possible red flags: every conflict is someone else's fault; badmouths every past boss; only cares about pay or hours; rude in the interview.
+QUALITY: does it right, notices details, owns mistakes. Possible red flags: can't name a single mistake; hates core cleaning tasks; shrugs off past accidents.
+
+Reply in exactly this format, for each trait in order Reliability, Attitude, Quality:
+
+RELIABILITY
+What they said: (1-2 sentences)
+Specifics: (facts or short quotes, or "None given")
+Red flags: (or "None heard")
+Ask or check: (one follow-up question or reference check)
+
+(then ATTITUDE and QUALITY the same way)
+
+End with this exact line: Scoring and the hiring decision are yours.`;
+
+function cors(origin) {
+  const ok = ALLOWED.includes(origin);
+  return {
+    "Access-Control-Allow-Origin": ok ? origin : ALLOWED[0],
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin",
+  };
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    const h = cors(origin);
+    if (request.method === "OPTIONS") return new Response(null, { headers: h });
+    if (request.method !== "POST" || !ALLOWED.includes(origin)) return new Response("Not allowed", { status: 403, headers: h });
+    let body;
+    try { body = await request.json(); } catch { return Response.json({ error: "Bad request" }, { status: 400, headers: h }); }
+    const n = body && body.notes ? body.notes : {};
+    const clip = (t) => String(t || "").slice(0, MAX_NOTE).trim() || "(no notes)";
+    const user = `INTERVIEW NOTES\n\n[Reliability]\n${clip(n.rel)}\n\n[Attitude]\n${clip(n.att)}\n\n[Quality]\n${clip(n.qual)}`;
+    try {
+      const out = await env.AI.run(MODEL, {
+        messages: [{ role: "system", content: SYSTEM }, { role: "user", content: user }],
+        max_tokens: 900,
+        temperature: 0.2,
+      });
+      return Response.json({ summary: (out && out.response) || "" }, { headers: h });
+    } catch (e) {
+      const busy = /limit|quota|neuron|429/i.test(String(e));
+      return Response.json({ error: busy ? "The free AI limit for today was reached. Try again tomorrow." : "The AI summary isn't available right now. Try again in a minute." }, { status: 503, headers: h });
+    }
+  },
+};
