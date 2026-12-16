@@ -84,7 +84,7 @@ details div{white-space:pre-wrap;background:var(--soft);border-radius:12px;paddi
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>Interview Scorecard</b><button class="lnk" id="toggle">Saved candidates</button></div></header>
+<header><div class="wrap"><b>Interview Scorecard<span id="tm" style="margin-left:10px;font-size:12px;color:var(--warn);font-weight:600"></span></b><button class="lnk" id="toggle">Saved candidates</button></div></header>
 <div class="rec" id="rec" hidden><div class="wrap"><span><span class="dot"></span>Recording <span id="clock">0:00</span></span><button id="stop">Stop recording</button></div></div>
 <main class="wrap" id="app"></main>
 <div class="toast" id="toast"></div>
@@ -109,7 +109,10 @@ const $=q=>document.querySelector(q);
 const esc=t=>String(t??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const blank=()=>({id:null,name:"",date:today(),interviewer:"",type:"In person",pay:"",contact:"",ko:KO.map(()=>null),scores:{},notes:{},strength:"",concern:"",next:"",mode:"type",consent:false,transcript:"",ai:null});
-let s=blank(),step=0,view="score";
+// TEST MODE: pre-fills pages 1 and 2 so testing starts at page 3. Set to false before launch to CBF members.
+const TEST_MODE=true;
+const fresh=()=>{const b=blank();if(TEST_MODE){b.name="Test Candidate";b.interviewer="Tester";b.ko=KO.map(()=>true)}return b};
+let s=fresh(),step=TEST_MODE?2:0,view="score";
 
 function all(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
 function store(l){try{localStorage.setItem(KEY,JSON.stringify(l))}catch{}}
@@ -204,7 +207,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.ko){const i=+t.dataset.ko,v=t.dataset.v==="1";s.ko[i]=s.ko[i]===v?null:v;render();return}
   if(t.dataset.sc){const c=CATS[step-FIRST].id,n=+t.dataset.sc;s.scores[c]=s.scores[c]===n?undefined:n;render();return}
   if(t.id==="save"){const l=all();if(!s.id)s.id=Date.now().toString(36);const i=l.findIndex(x=>x.id===s.id);i>=0?l[i]=structuredClone(s):l.push(structuredClone(s));store(l);toast("Saved "+s.name);return}
-  if(t.id==="new"){s=blank();step=0;render();scrollTo(0,0);return}
+  if(t.id==="new"){s=fresh();step=TEST_MODE?2:0;render();scrollTo(0,0);return}
   if(t.dataset.open){const c=all().find(x=>x.id===t.dataset.open);if(c){s=Object.assign(blank(),structuredClone(c));step=STEPS-1;view="score";render();scrollTo(0,0)}return}
   if(t.dataset.del){if(t.dataset.armed){store(all().filter(x=>x.id!==t.dataset.del));renderList();toast("Deleted")}else{t.dataset.armed="1";t.textContent="Tap again to delete"}return}
 });
@@ -233,6 +236,7 @@ function startRec(){
 }
 function showRec(){$("#rec").hidden=!rec.on;if(!rec.on)clearInterval(rec.timer)}
 function stopRec(){rec.on=false;showRec();try{rec.r&&rec.r.stop()}catch{};toast("Recording stopped");render()}
+if(TEST_MODE)$("#tm").textContent="TEST MODE";
 render();
 }
 </script>
