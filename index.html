@@ -98,27 +98,19 @@ details div{white-space:pre-wrap;background:var(--soft);border-radius:12px;paddi
 {
 const KO=["Valid driver's license and a reliable ride","Has a working cell phone","Will pass a drug test","Will pass a background check","Available for the schedule we need"];
 const CATS=[
- {id:"work",name:"Work ethic",w:3,listen:"Has done hard work and stuck with it.",qs:["What's the hardest job you've had, and how long did you stay?","What separates a good employee from an average one?"]},
- {id:"attend",name:"Attendance",w:3,listen:"Few or no missed days.",qs:["How many missed days in 4 months is okay?","How many times would your last supervisor say you called out?"]},
- {id:"resp",name:"Responsibility",w:3,listen:"Owns mistakes. Notices details.",qs:["Tell me about a mistake you made at work.","Tell me about a time you caught something someone else missed."]},
- {id:"commit",name:"Commitment",w:3,listen:"Plans to stay. References back them up.",qs:["What would your references say about you?","How long do you plan to stay?","Any changes coming to your availability?"]},
- {id:"fit",name:"Fit for cleaning",w:2,listen:"Is genuinely okay with cleaning work.",qs:["What do you like about cleaning?","What do you dislike about cleaning?"]},
- {id:"people",name:"Getting along with people",w:2,listen:"Stays calm. Fair about past bosses.",qs:["Tell me about a coworker or client who bothered you.","Who was your best boss, and your worst?","Tell me about a conflict with a boss."]},
- {id:"motiv",name:"Motivation",w:2,listen:"A real reason for this job. Pay fits.",qs:["Why do you want this job?","What matters most to you at work?","What hourly pay are you hoping for?"]},
- {id:"safety",name:"Safety",w:2,listen:"A clean safety record.",qs:["How is your safety record at work?","Have you ever had an accident at work?"]}
+ {id:"rel",name:"Reliability",w:8,listen:"Shows up, stays, jumps in when needed.",
+  qs:["How many days should an employee be able to miss in a 4-month period?","How many times will your last supervisor tell me you called in, in your last 4 months?","What's the hardest job you've had? How long did you last? What made it so hard?","How long-term a job are you looking for? Any changes coming to your availability in the next year?","What do you think your references will say about you if I call?"],
+  ex:["Thinks 3+ missed days in 4 months is fine, or admits lots of call-ins. Short stints everywhere. Vague about references.","1 to 2 missed days is OK to them, each with a real reason. Stayed 6 to 12 months at a hard job. Plans about a year.","\"Only for a true emergency.\" Last boss would say almost never called in. Stayed 1+ year at a hard job. Wants long-term. Offers references gladly."],
+  flags:["Says 3+ missed days in 4 months is normal","Quit most jobs within weeks","Availability is about to change","Hesitates or dodges on references"]},
+ {id:"att",name:"Attitude",w:8,listen:"Team player. Kind, willing, eager.",
+  qs:["What makes this position appealing to you? What do you hope to gain from it?","In choosing a new job, what do you look for? What matters most to you in a workplace? What pay are you hoping for?","Tell me about a coworker or client who rubbed you the wrong way. How did you respond? Give an example.","Tell me about the best and the worst boss you've worked for.","Tell me about a time you had a conflict with your boss. How did you handle it?"],
+  ex:["Blames others in every story. Badmouths past bosses. Only talks about money or time off.","Gets along. Had some friction and handled it okay. Needs a steady job. Pay is in your range.","Calm and kind in conflict stories, and fixed it directly. Fair even about the worst boss. A real reason to want this job (team, schedule, growth). Eager."],
+  flags:["Every conflict is someone else's fault","Badmouths every past boss","Only cares about pay or hours","Rude or dismissive in the interview itself"]},
+ {id:"qual",name:"Quality",w:4,listen:"Does it right. Notices details. Owns mistakes.",note:"Quality can be trained. If they're reliable with the right attitude, you can teach the rest, so this counts less.",
+  qs:["What distinguishes a good employee from an average one?","Recall a time you made a mistake or a bad decision on the job. How did you handle it?","Have you ever noticed a detail someone else overlooked? What did you do?","What do you like about cleaning? What do you dislike?","Tell me about your workplace safety record. Any accidents? What caused them, and what could have prevented them?"],
+  ex:["Can't name any mistake, or blames someone. Dislikes core work like bathrooms or being on their feet.","Names a real mistake and fixed it. Neutral about cleaning: \"it's a job.\"","Owns a mistake and says what they changed after. Specific detail they caught and acted on. Takes pride in a clean result. Clean safety record."],
+  flags:["Can't name a single mistake","Hates the core cleaning tasks","Shrugs off past accidents"]}
 ];
-const LENS={work:"Reliability",attend:"Reliability",commit:"Reliability",resp:"Quality",fit:"Quality",safety:"Quality",people:"Attitude",motiv:"Attitude"};
-const LEVEL=["Under-Performer","Contributor","Future Leader"];
-const ANCHOR={
- work:["Quit hard jobs within weeks. Does the minimum. Can't say what makes a good employee.","Stuck with a physical job 6 to 12 months. Says something solid but general, like \"show up and work hard.\"","Stayed 1+ year at a hard job. Talks about pace, pride and going beyond the minimum. Wants more."],
- attend:["Thinks 3+ missed days in 4 months is fine, or admits the last boss would say lots of call-ins or asking to leave early.","1 to 2 missed days in 4 months is fine to them. A few call-ins, each with a real reason.","Says 0 unless it's an emergency. Last boss would say almost never called in, and jumped in when needed."],
- resp:["Can't name a mistake, or blames someone else.","Names a real mistake and how they fixed it.","Owns a real mistake and what they changed after. Gives a clear example of catching a detail others missed."],
- commit:["Plans to stay under 6 months, or availability is about to change.","Plans to stay about a year. Expects references to be fine.","Wants a long-term job (2+ years). Confident about references. No availability changes coming."],
- fit:["Dislikes core work like bathrooms, kitchens or being on their feet all day.","Neutral about cleaning. \"It's a job.\"","Likes making a place look great and notices when it's done right. Dislikes are minor."],
- people:["Blames others. Badmouths past bosses or coworkers. Stories have drama.","Had some friction and handled it okay. Gets along.","Calm and kind. Solved conflict directly and respectfully. Fair even about their worst boss. A team player."],
- motiv:["Only talks about money or time off, or pay is far above your range. Not eager.","Needs a steady job. Pay is in your range. Willing.","Clear reason for wanting this job, like the team, the schedule or growing. Positive and eager. Pay fits."],
- safety:["Repeated accidents, or shrugs safety off.","One minor incident, and says what they learned.","Clean record. Mentions safe habits without being asked."]
-};
 const WORDS=["","Poor","Weak","OK","Good","Great"];
 const MEAN=["","Red flag or a clear mismatch.","Vague or worrying answers.","Meets the bar. Nothing stands out.","Solid, believable answers with small gaps.","Specific examples. Exactly who you want."];
 const KEY="cbf-scorecard-candidates-v1";
@@ -144,8 +136,8 @@ function calc(c){
   let total=0,done=0;CATS.forEach(x=>{if(c.scores[x.id]){total+=c.scores[x.id]*x.w;done++}});
   let label="",color="var(--muted)",why="";
   if(c.ko.some(v=>v===false)){label="Pass";color="var(--bad)";why="Did not pass a knockout check."}
-  else if(done<CATS.length){label="Not finished";why=(CATS.length-done)+" categories not scored yet."}
-  else if(CATS.some(x=>c.scores[x.id]===1)){label="Pass";color="var(--bad)";why="One category was scored Poor."}
+  else if(done<CATS.length){label="Not finished";why=(CATS.length-done)+" traits not scored yet."}
+  else if(CATS.some(x=>c.scores[x.id]===1)){label="Pass";color="var(--bad)";why="A trait was scored 1 (red flag)."}
   else if(total>=85){label="Strong hire";color="var(--good)"}
   else if(total>=70){label="Hire";color="var(--good)"}
   else if(total>=55){label="Maybe";color="var(--warn)"}
@@ -181,19 +173,19 @@ function render(){
      ${s.mode==="record"?recPanel():""}`+nav();
   } else if(step<FIRST+CATS.length){
     const c=CATS[step-FIRST],v=s.scores[c.id],a=s.ai&&s.ai.cats[c.id];
-    h=head(c.name,"Listen for: "+c.listen)+
+    h=head(c.name+" <span style=\"font-size:16px;font-weight:500;color:var(--muted)\">· CBF trait "+(CATS.indexOf(c)+1)+" of 3</span>","Listen for: "+c.listen+(c.note?" "+c.note:""))+
     (rec.status==="on"?`<div class="recnote"><span class="dot"></span><span>Recording. What's said now goes into this screen's notes. Tap Next when you move to the next topic.</span></div>`:"")+
     (a?`<div class="ai"><small>AI notes${a.suggested_score?` · suggested score ${a.suggested_score}`:""}</small>${esc(a.summary)}${(a.flags||[]).map(f=>`<div class="flag">⚑ ${esc(f)}</div>`).join("")}</div>`:"")+
     `<ul class="q">${c.qs.map(q=>`<li>${q}</li>`).join("")}</ul>
      <label for="note">Notes</label><textarea id="note" data-note="${c.id}" placeholder="What did they say?">${esc(s.notes[c.id])}</textarea>
-     <p class="hint" style="font-size:15px">No scoring yet. You'll score every category at the end, after reading your notes.</p>`+nav();
+     <p class="hint" style="font-size:15px">No scoring yet. You'll score all 3 traits at the end, after reading your notes.</p>`+nav();
   } else if(step===SCORE){
     h=head("Score the interview","For each one, read your notes, find the example that sounds most like their answer, and tap that score.")+
-    `<div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin:4px 0 6px;font-size:15px;line-height:1.5"><b>CBF's grading scale</b> (from "Grading Your Team")<div><b>1 Under-Performer:</b> does the minimum, blames others, causes drama.</div><div><b>3 Contributor:</b> does the job well, dependable, positive.</div><div><b>5 Future Leader:</b> strong, improves things, self-starter, wants more.</div></div><details style="margin:0 0 6px;font-size:15px"><summary style="cursor:pointer;color:var(--accent,#2563eb)">Open the CBF lessons on hiring and scoring</summary><p class="hint" style="font-size:14px;margin:6px 0">Opens in CBF. Log in with your CBF member account.</p><ul style="margin:0;padding-left:20px;line-height:1.8"><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/cbf-resource-library/downloads/69834429-hiring-score-card" target="_blank" rel="noopener">Hiring-Score Card</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/cbf-resource-library/pdfs/68103120-cleaning-tech-interview-worksheet" target="_blank" rel="noopener">Cleaning Tech Interview Worksheet</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/coaches-resources/pdfs/56484062-hiring-top-admin-talent-grading-your-team" target="_blank" rel="noopener">Grading Your Team</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/copy-of-anchor-training-replays/lessons/77680367-november-25th-hot-seats-hiring-scorecard" target="_blank" rel="noopener">Hot Seats / Hiring Scorecard (Nov 25 replay)</a></li></ul></details>`+
+    `<div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin:4px 0 6px;font-size:15px;line-height:1.6"><b>CBF's 3 traits: Reliability, Attitude, Quality.</b><div style="margin-top:6px"><b>Simple rule: a true story beats a promise.</b> Anyone can say "I'm a hard worker." Score higher when they tell you what they actually did.</div><div style="margin-top:6px">Example, "Are you reliable?"</div><div><b>1 (weak):</b> "I'm always on time."</div><div><b>3 (okay):</b> "I worked at a warehouse about a year and was rarely late."</div><div><b>5 (strong):</b> "I was at ABC Cleaning 5 years and missed 2 days. My boss Tom will tell you."</div></div><details style="margin:0 0 6px;font-size:15px"><summary style="cursor:pointer;color:var(--accent,#2563eb)">Open the CBF lessons on hiring and scoring</summary><p class="hint" style="font-size:14px;margin:6px 0">Opens in CBF. Log in with your CBF member account.</p><ul style="margin:0;padding-left:20px;line-height:1.8"><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/cbf-resource-library/downloads/69834429-hiring-score-card" target="_blank" rel="noopener">Hiring-Score Card</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/cbf-resource-library/pdfs/68103120-cleaning-tech-interview-worksheet" target="_blank" rel="noopener">Cleaning Tech Interview Worksheet</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/coaches-resources/pdfs/56484062-hiring-top-admin-talent-grading-your-team" target="_blank" rel="noopener">Grading Your Team</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/copy-of-anchor-training-replays/lessons/77680367-november-25th-hot-seats-hiring-scorecard" target="_blank" rel="noopener">Hot Seats / Hiring Scorecard (Nov 25 replay)</a></li></ul></details>`+
     CATS.map(c=>{const v=s.scores[c.id];return `<div style="padding:22px 0;border-bottom:1px solid var(--line)">
-      <div style="font-size:20px;font-weight:700;margin-bottom:6px">${c.name} <span style="font-size:14px;font-weight:500;color:var(--muted)">· CBF: ${LENS[c.id]}</span></div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:6px">${c.name} <span style="font-size:14px;font-weight:500;color:var(--muted)">· ${c.w*5} of 100 points</span></div>${c.note?`<div style="font-size:15px;color:var(--muted);margin-bottom:8px">${c.note}</div>`:""}
       <div style="font-size:16px;color:${s.notes[c.id]?"var(--ink)":"var(--muted)"};margin-bottom:12px;white-space:pre-wrap">${s.notes[c.id]?esc(s.notes[c.id]):"No notes."}</div>
-      <div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px;line-height:1.5">${[0,1,2].map(i=>`<div style="margin-bottom:6px"><b>${[1,3,5][i]} = ${LEVEL[i]}:</b> ${ANCHOR[c.id][i]}</div>`).join("")}<div style="color:var(--muted);margin-top:4px">In between? Use 2 or 4.</div></div>
+      <div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px;line-height:1.5">${[0,1,2].map(i=>`<div style="margin-bottom:6px"><b>${[1,3,5][i]}:</b> ${c.ex[i]}</div>`).join("")}<div style="margin-top:4px"><b style="color:var(--bad)">Red flags (score 1):</b> ${c.flags.join(" · ")}</div><div style="color:var(--muted);margin-top:4px">In between? Use 2 or 4.</div></div>
       <div class="scores">${[1,2,3,4,5].map(n=>`<button class="sc ${v===n?"on":""}" data-cat="${c.id}" data-sc="${n}"><b>${n}</b><small>${WORDS[n]}</small></button>`).join("")}</div></div>`}).join("")+nav();
   } else {
     const r=calc(s);
