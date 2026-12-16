@@ -125,7 +125,24 @@ const TEST_MODE=true;
 const fresh=()=>{const b=blank();if(TEST_MODE){b.name="Test Candidate";b.interviewer="Tester";b.ko=KO.map(()=>true)}return b};
 const DRAFT="cbf-scorecard-draft-v1";
 let s=fresh(),step=TEST_MODE?2:0,view="score";
-try{const d=JSON.parse(localStorage.getItem(DRAFT));if(d&&d.s){s=Object.assign(blank(),d.s);step=d.step||0}}catch{}
+// Keeps notes from older versions of the app: maps the old 8 categories into the 3 CBF traits.
+const OLD={rel:[["work","Work ethic"],["attend","Attendance"],["commit","Commitment"]],att:[["people","Getting along with people"],["motiv","Motivation"]],qual:[["resp","Responsibility"],["fit","Fit for cleaning"],["safety","Safety"]]};
+function migrate(c){
+  if(!c||!c.notes)return false;
+  const olds=Object.values(OLD).flat().map(x=>x[0]);
+  if(!olds.some(k=>k in c.notes||k in (c.scores||{})))return false;
+  c.scores=c.scores||{};
+  for(const [t,list] of Object.entries(OLD)){
+    const parts=list.filter(([k])=>c.notes[k]&&String(c.notes[k]).trim()).map(([k,n])=>n+": "+String(c.notes[k]).trim());
+    if(parts.length)c.notes[t]=[c.notes[t],...parts].filter(Boolean).join("\n\n");
+    const sc=list.map(([k])=>c.scores[k]).filter(Boolean);
+    if(sc.length&&!c.scores[t])c.scores[t]=Math.round(sc.reduce((a,b)=>a+b,0)/sc.length);
+    list.forEach(([k])=>{delete c.notes[k];delete c.scores[k]});
+  }
+  return true;
+}
+try{const d=JSON.parse(localStorage.getItem(DRAFT));if(d&&d.s){s=Object.assign(blank(),d.s);step=d.step||0;if(migrate(s)){localStorage.setItem(DRAFT+"-before-update",JSON.stringify(d));step=SCORE;localStorage.setItem(DRAFT,JSON.stringify({s,step}))}if(step>=STEPS)step=SCORE}}catch{}
+try{const l=JSON.parse(localStorage.getItem(KEY))||[];if(l.some(migrate)){localStorage.setItem(KEY+"-before-update",localStorage.getItem(KEY));localStorage.setItem(KEY,JSON.stringify(l))}}catch{}
 function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({s,step}))}catch{}}
 
 function all(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
