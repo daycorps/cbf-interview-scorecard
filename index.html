@@ -207,6 +207,7 @@ function render(){
      <label for="concern">Biggest concern</label><textarea id="concern" data-f="concern" style="min-height:70px">${esc(s.concern)}</textarea>
      <label for="next">Next step</label><select id="next" data-f="next">${["","Working interview","Check references","Make an offer","Decline"].map(o=>`<option value="${o}" ${s.next===o?"selected":""}>${o||"Choose one"}</option>`).join("")}</select>
      <p class="hint" style="font-size:14px">85+ Strong hire · 70 to 84 Hire · 55 to 69 Maybe · under 55 Pass</p>
+     <div class="note" style="margin-bottom:14px"><b>You make the hiring decision, not this tool.</b> The score is a guide for your judgment. Some states and cities (for example Illinois, Colorado, California and New York City) have rules on using AI or automated tools in hiring, and federal anti-discrimination laws always apply. If you use AI to record, summarize or score interviews, check your local rules first. This is not legal advice.</div>
      <div class="nav" style="margin-bottom:14px"><button class="btn" data-go="-1">Back</button><button class="btn main" id="save">Save candidate</button></div>
      <div style="text-align:center;margin:0 0 60px"><button class="lnk" id="new">Start a new candidate</button></div>`;
   }
