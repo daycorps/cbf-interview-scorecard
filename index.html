@@ -107,15 +107,17 @@ const CATS=[
  {id:"motiv",name:"Motivation",w:2,listen:"A real reason for this job. Pay fits.",qs:["Why do you want this job?","What matters most to you at work?","What hourly pay are you hoping for?"]},
  {id:"safety",name:"Safety",w:2,listen:"A clean safety record.",qs:["How is your safety record at work?","Have you ever had an accident at work?"]}
 ];
+const LENS={work:"Reliability",attend:"Reliability",commit:"Reliability",resp:"Quality",fit:"Quality",safety:"Quality",people:"Attitude",motiv:"Attitude"};
+const LEVEL=["Under-Performer","Contributor","Future Leader"];
 const ANCHOR={
- work:["Quit physical jobs within weeks, or can't say what makes a good employee.","Held a physical job 6 to 12 months. Generic answer like \"work hard.\"","Stayed 1+ year at a hard job. Specific answer about showing up, pace and pride."],
- attend:["Thinks 3+ missed days in 4 months is fine, or last boss would say lots of callouts.","1 to 2 days is OK to them. A few callouts, with real reasons.","0 days unless it's an emergency. Last boss would say almost never."],
- resp:["Can't name a mistake, or blames someone else.","Names a small mistake and fixed it.","Owns a real mistake and says what they changed. Gives a specific detail they caught."],
- commit:["Plans to stay under 6 months, or availability is changing soon.","Plans about a year. References would be fine.","Plans 2+ years. Confident about references. No availability changes."],
- fit:["Dislikes core tasks like bathrooms or being on their feet.","Neutral. \"It's a job.\"","Likes making places look great. Dislikes are minor."],
- people:["Conflict stories full of blame. Badmouths past bosses.","Some friction, handled okay.","Calm and respectful. Solved conflict directly. Fair even about their worst boss."],
- motiv:["Only about money or time off, or pay is far above your range.","Needs a job. Pay is in range.","Clear reason for wanting this job (team, schedule, growth). Pay fits."],
- safety:["Repeated accidents, or shrugs off safety.","One minor incident and learned from it.","Clean record. Mentions safe habits."]
+ work:["Quit hard jobs within weeks. Does the minimum. Can't say what makes a good employee.","Stuck with a physical job 6 to 12 months. Says something solid but general, like \"show up and work hard.\"","Stayed 1+ year at a hard job. Talks about pace, pride and going beyond the minimum. Wants more."],
+ attend:["Thinks 3+ missed days in 4 months is fine, or admits the last boss would say lots of call-ins or asking to leave early.","1 to 2 missed days in 4 months is fine to them. A few call-ins, each with a real reason.","Says 0 unless it's an emergency. Last boss would say almost never called in, and jumped in when needed."],
+ resp:["Can't name a mistake, or blames someone else.","Names a real mistake and how they fixed it.","Owns a real mistake and what they changed after. Gives a clear example of catching a detail others missed."],
+ commit:["Plans to stay under 6 months, or availability is about to change.","Plans to stay about a year. Expects references to be fine.","Wants a long-term job (2+ years). Confident about references. No availability changes coming."],
+ fit:["Dislikes core work like bathrooms, kitchens or being on their feet all day.","Neutral about cleaning. \"It's a job.\"","Likes making a place look great and notices when it's done right. Dislikes are minor."],
+ people:["Blames others. Badmouths past bosses or coworkers. Stories have drama.","Had some friction and handled it okay. Gets along.","Calm and kind. Solved conflict directly and respectfully. Fair even about their worst boss. A team player."],
+ motiv:["Only talks about money or time off, or pay is far above your range. Not eager.","Needs a steady job. Pay is in your range. Willing.","Clear reason for wanting this job, like the team, the schedule or growing. Positive and eager. Pay fits."],
+ safety:["Repeated accidents, or shrugs safety off.","One minor incident, and says what they learned.","Clean record. Mentions safe habits without being asked."]
 };
 const WORDS=["","Poor","Weak","OK","Good","Great"];
 const MEAN=["","Red flag or a clear mismatch.","Vague or worrying answers.","Meets the bar. Nothing stands out.","Solid, believable answers with small gaps.","Specific examples. Exactly who you want."];
@@ -187,10 +189,11 @@ function render(){
      <p class="hint" style="font-size:15px">No scoring yet. You'll score every category at the end, after reading your notes.</p>`+nav();
   } else if(step===SCORE){
     h=head("Score the interview","For each one, read your notes, find the example that sounds most like their answer, and tap that score.")+
+    `<div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin:4px 0 6px;font-size:15px;line-height:1.5"><b>CBF's grading scale</b> (from "Grading Your Team")<div><b>1 Under-Performer:</b> does the minimum, blames others, causes drama.</div><div><b>3 Contributor:</b> does the job well, dependable, positive.</div><div><b>5 Future Leader:</b> strong, improves things, self-starter, wants more.</div></div>`+
     CATS.map(c=>{const v=s.scores[c.id];return `<div style="padding:22px 0;border-bottom:1px solid var(--line)">
-      <div style="font-size:20px;font-weight:700;margin-bottom:6px">${c.name}</div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:6px">${c.name} <span style="font-size:14px;font-weight:500;color:var(--muted)">· CBF: ${LENS[c.id]}</span></div>
       <div style="font-size:16px;color:${s.notes[c.id]?"var(--ink)":"var(--muted)"};margin-bottom:12px;white-space:pre-wrap">${s.notes[c.id]?esc(s.notes[c.id]):"No notes."}</div>
-      <div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px;line-height:1.5">${[0,1,2].map(i=>`<div><b>${[1,3,5][i]}:</b> ${ANCHOR[c.id][i]}</div>`).join("")}<div style="color:var(--muted);margin-top:4px">In between? Use 2 or 4.</div></div>
+      <div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px;line-height:1.5">${[0,1,2].map(i=>`<div style="margin-bottom:6px"><b>${[1,3,5][i]} = ${LEVEL[i]}:</b> ${ANCHOR[c.id][i]}</div>`).join("")}<div style="color:var(--muted);margin-top:4px">In between? Use 2 or 4.</div></div>
       <div class="scores">${[1,2,3,4,5].map(n=>`<button class="sc ${v===n?"on":""}" data-cat="${c.id}" data-sc="${n}"><b>${n}</b><small>${WORDS[n]}</small></button>`).join("")}</div></div>`}).join("")+nav();
   } else {
     const r=calc(s);
