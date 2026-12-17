@@ -88,7 +88,7 @@ textarea{font-size:17px;min-height:90px;resize:vertical}
 
 <script>
 {
-const KPI_VERSION="1797600007";
+const KPI_VERSION="1797600008";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/KPI_VERSION="([^"]+)"/);if(m&&m[1]!==KPI_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
 
@@ -148,17 +148,32 @@ const mName=ym=>{if(!ym)return "";const [y,m]=ym.split("-");return MONTHS[+m-1]+
 const thisMonth=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 const blank=()=>({month:thisMonth(),applied:"",ko:"",qualified:"",scheduled:"",showed:"",noshow:"",offers:"",hired:"",spend:"",notes:""});
 
-function all(){if(demo)return DEMO.map(x=>({...x})).sort((a,b)=>b.month.localeCompare(a.month));try{return (JSON.parse(localStorage.getItem(KEY))||[]).sort((a,b)=>b.month.localeCompare(a.month))}catch{return[]}}
+// raw(): every month, including ones not finished yet. all(): finished months only (charts, compare, last month).
+function raw(){if(demo)return DEMO.map(x=>({...x})).sort((a,b)=>b.month.localeCompare(a.month));try{return (JSON.parse(localStorage.getItem(KEY))||[]).sort((a,b)=>b.month.localeCompare(a.month))}catch{return[]}}
+function all(){return raw().filter(x=>x.done!==false)}
 function store(l){try{localStorage.setItem(KEY,JSON.stringify(l))}catch{}}
 function goals(){if(demo)return{...GOALS0};try{return Object.assign({},GOALS0,JSON.parse(localStorage.getItem(GKEY))||{})}catch{return{...GOALS0}}}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800)}
 
 let view="home",step=0,m=blank(),editing=false;
 try{const d=JSON.parse(localStorage.getItem(DRAFT));if(d&&d.m){m=Object.assign(blank(),d.m);step=Math.min(d.step||0,RESULT);editing=!!d.editing}}catch{}
-function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({m,step,editing}))}catch{}}
+function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({m,step,editing}))}catch{}autosave()}
+// Saves the month as you go, so an unfinished month is never lost and shows on Home to continue.
+function autosave(){
+  if(demo||!m.month||(view==="flow"&&step===0&&!editing))return;
+  const l=raw(),old=l.find(x=>x.month===m.month),done=old?old.done!==false:false;
+  store(l.filter(x=>x.month!==m.month).concat([{...m,done,step:done?RESULT:step}]));
+}
 function clearDraft(){try{localStorage.removeItem(DRAFT)}catch{}}
 const hasDraft=()=>{try{return !!localStorage.getItem(DRAFT)}catch{return false}};
 
+function openMonth(mo){
+  const x=raw().find(x=>x.month===mo);if(!x)return;
+  m=Object.assign(blank(),x);delete m.done;delete m.step;
+  if(x.done===false){editing=false;step=Math.max(1,Math.min(x.step||1,RESULT))}else{editing=true;step=RESULT}
+  view="flow";if(!demo)try{localStorage.setItem(DRAFT,JSON.stringify({m,step,editing}))}catch{}
+  render();scrollTo(0,0);
+}
 function prevOf(month){return all().find(x=>x.month<month)}
 
 function field(k){
@@ -171,6 +186,7 @@ function render(){
   if(view==="home")return renderHome();
   if(view==="goals")return renderGoals();
   if(view==="compare")return renderCompare();
+  if(view==="edit")return renderEdit();
   const app=$("#app");
   if(step===RESULT)return renderResult();
   const S=STEPS[step];
@@ -205,7 +221,7 @@ function renderResult(){
   ${kpis}${spendNote}
   ${m.notes?`<h2>Notes</h2><p style="white-space:pre-wrap;font-size:16px">${esc(m.notes)}</p>`:""}
   ${demo?"":`<p class="hint" style="font-size:13px;margin-top:20px">Want "At goal" or "Below goal" on each number? Set your own goals under Goals on the Home screen.</p>`}
-  <div class="stack">${demo?`<button class="btn main" id="home2">Back to the example</button>`:`<button class="btn main" id="save">${editing?"Save changes":"Save this month"}</button>`}<button class="btn" id="print">Print or save as PDF</button>${demo?"":`<button class="btn" data-go="-${RESULT}">Change a number</button>`}${editing&&!demo?`<button class="del" id="delm">Delete this month</button>`:""}</div>`;
+  <div class="stack">${demo?`<button class="btn main" id="home2">Back to the example</button>`:`<button class="btn main" id="save">${editing?"Save changes":"Save this month"}</button>`}<button class="btn" id="print">Print or save as PDF</button>${demo?"":`<button class="btn" id="editall">Change a number</button>`}${editing&&!demo?`<button class="del" id="delm">Delete this month</button>`:""}</div>`;
   const as=$("#addspend");if(as)as.onclick=e=>{e.preventDefault();step=STEPS.length-1;saveDraft();render()};
 }
 
@@ -225,19 +241,26 @@ function chartHTML(){
 }
 function renderHome(){
   const l=all(),app=$("#app");
-  const list=l.length?l.map((x,i)=>`<button class="card" data-open="${i}"><span><b>${esc(mName(x.month))}</b><small>${n(x.applied)} applied · ${n(x.showed)} showed up · ${n(x.hired)} hired</small></span><strong>${n(x.hired)} <small style="display:inline">hired</small></strong></button>`).join(""):`<div class="empty">No months saved yet.</div>`;
+  const r=raw();
+  const list=r.length?r.map(x=>x.done===false?`<button class="card" data-open="${esc(x.month)}" style="border-color:var(--warn)"><span><b>${esc(mName(x.month))}</b><small style="color:var(--warn)">Not finished · tap to continue</small></span><strong style="font-size:15px;color:var(--accent)">Continue ›</strong></button>`:`<button class="card" data-open="${esc(x.month)}"><span><b>${esc(mName(x.month))}</b><small>${n(x.applied)} applied · ${n(x.showed)} showed up · ${n(x.hired)} hired</small></span><strong>${n(x.hired)} <small style="display:inline">hired</small></strong></button>`).join(""):`<div class="empty">No months saved yet.</div>`;
   if(demo){app.innerHTML=`<div class="note" style="margin-top:28px"><b>Example: ${DEMO_NAME}.</b> ${DEMO_NOTE} Nothing here is saved.</div>
   <h1 style="margin-top:22px">Hiring KPIs</h1><h2>Progress</h2><div id="chartbox">${chartHTML()}</div><h2>Months</h2><p class="hint">Tap a month to see its KPIs.</p>${list}
   <div class="stack" style="margin-top:18px"><button class="btn main" id="cmp">Compare months side by side</button><button class="btn" id="exitdemo">Leave the example and use my numbers</button></div>`;return}
   app.innerHTML=`<h1 style="margin-top:34px">Hiring KPIs</h1><p class="hint" style="margin-bottom:10px"><b style="color:var(--ink)">KPI = Key Performance Indicator.</b> The few numbers that tell you how your hiring is going.</p><p class="hint">Once a month, count where your applicants went. In 5 minutes you'll know your show-up rate, how many applicants it takes to hire one person, and what each hire costs.</p>
-  <div class="stack" style="margin:0 0 10px">${hasDraft()?`<button class="btn main" id="cont">Continue ${esc(mName(m.month))}</button><button class="btn" id="new">Start a new month</button>`:`<button class="btn main" id="new">Add a month</button>`}<button class="btn" id="trydemo">See an example first</button></div>
+  <div class="stack" style="margin:0 0 10px"><button class="btn main" id="new">Add a month</button><button class="btn" id="trydemo">See an example first</button></div>
   ${l.length>1?`<h2>Progress</h2><div id="chartbox">${chartHTML()}</div>`:""}
-  <h2>Saved months</h2>
+  <h2>Your months</h2>
   ${list}
   <div class="stack" style="margin-top:18px">${l.length>1?`<button class="btn" id="cmp">Compare months side by side</button>`:""}<button class="btn" id="gl">Goals</button><a class="btn" href="pdf/Hiring-KPIs-Guide.pdf" target="_blank" rel="noopener">Printable guide (PDF)</a><a class="btn" href="./">Interview Scorecard</a></div>
-  <p class="hint" style="font-size:13px">Your numbers are saved on this device only.</p>`;
+  <p class="hint" style="font-size:13px">Everything saves as you type, on this device only. Leave anytime and pick up where you left off.</p>`;
 }
 
+function renderEdit(){
+  $("#app").innerHTML=`<div style="height:28px"></div><h1>${esc(mName(m.month))}</h1><p class="hint">Change any number. It saves as you type.</p>
+  ${STEPS.slice(1).map(S=>`<h2 style="margin-top:20px">${S.t}</h2>`+S.f.map(field).join("")).join("")}
+  <label for="notes">Notes</label><textarea id="notes">${esc(m.notes)}</textarea>
+  <div class="stack"><button class="btn main" id="editdone">Done</button></div>`;
+}
 function renderGoals(){
   const g=goals();
   $("#app").innerHTML=`<div style="height:28px"></div><h1>Goals</h1><p class="hint">Set your own goals. Each month then shows "At goal" or "Below goal" next to the number. Leave a box blank for no goal.</p>
@@ -268,16 +291,18 @@ document.addEventListener("click",e=>{
     const d=+t.dataset.go;
     if(d>0&&step===0&&!m.month){toast("Pick a month");return}
     if(d>0&&step===1&&!has(m.applied)){toast("Add how many applied (0 is fine)");$("#f-applied").focus();return}
-    if(d>0&&step===0&&!editing&&all().some(x=>x.month===m.month)){toast(mName(m.month)+" is already saved. Opening it.");const x=all().find(x=>x.month===m.month);m=Object.assign(blank(),x);editing=true;step=RESULT;saveDraft();render();return}
+    if(d>0&&step===0&&!editing&&raw().some(x=>x.month===m.month)){toast(mName(m.month)+" is already started. Opening it.");openMonth(m.month);return}
     step=Math.max(0,Math.min(RESULT,step+d));saveDraft();render();scrollTo(0,0);return}
   if(t.id==="new"){m=blank();step=0;editing=false;view="flow";saveDraft();render();return}
   if(t.id==="cont"){view="flow";render();return}
-  if(t.dataset.open!=null){m=Object.assign(blank(),all()[+t.dataset.open]);editing=true;step=RESULT;view="flow";if(!demo)saveDraft();render();scrollTo(0,0);return}
+  if(t.dataset.open!=null){openMonth(t.dataset.open);return}
+  if(t.id==="editall"){view="edit";render();scrollTo(0,0);return}
+  if(t.id==="editdone"){view="flow";step=RESULT;render();scrollTo(0,0);return}
   if(t.id==="trydemo"){demo=true;view="home";render();scrollTo(0,0);return}
   if(t.id==="exitdemo"){demo=false;m=blank();step=0;editing=false;try{const d=JSON.parse(localStorage.getItem(DRAFT));if(d&&d.m){m=Object.assign(blank(),d.m);step=Math.min(d.step||0,RESULT);editing=!!d.editing}}catch{}if(new URLSearchParams(location.search).has("demo"))history.replaceState(null,"",location.pathname);view="home";render();scrollTo(0,0);return}
   if(t.id==="home2"){view="home";render();scrollTo(0,0);return}
-  if(t.id==="save"){const l=all().filter(x=>x.month!==m.month);l.push({...m});store(l);clearDraft();toast(mName(m.month)+" saved");view="home";render();scrollTo(0,0);return}
-  if(t.id==="delm"){if(t.dataset.armed){store(all().filter(x=>x.month!==m.month));clearDraft();toast("Deleted");view="home";render()}else{t.dataset.armed="1";t.textContent="Tap again to delete"}return}
+  if(t.id==="save"){const l=raw().filter(x=>x.month!==m.month);l.push({...m,done:true,step:RESULT});store(l);clearDraft();toast(mName(m.month)+" saved");view="home";render();scrollTo(0,0);return}
+  if(t.id==="delm"){if(t.dataset.armed){store(raw().filter(x=>x.month!==m.month));clearDraft();toast("Deleted");view="home";render()}else{t.dataset.armed="1";t.textContent="Tap again to delete"}return}
   if(t.id==="print"){window.print();return}
   if(t.id==="gl"){view="goals";render();scrollTo(0,0);return}
   if(t.id==="cmp"){view="compare";render();scrollTo(0,0);return}
@@ -290,7 +315,8 @@ document.addEventListener("input",e=>{
   if(t.id==="month"){m.month=t.value;saveDraft()}
   if(t.id==="notes"){m.notes=t.value;saveDraft()}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"&&view==="flow"){const ins=[...document.querySelectorAll("#app input")];const i=ins.indexOf(e.target);if(i>=0&&i<ins.length-1)ins[i+1].focus();else{const b=document.querySelector("[data-go='1']");if(b)b.click()}}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"&&(view==="flow"||view==="edit")){const ins=[...document.querySelectorAll("#app input")];const i=ins.indexOf(e.target);if(i>=0&&i<ins.length-1)ins[i+1].focus();else{const b=document.querySelector("[data-go='1']");if(b)b.click()}}});
+if(!demo&&hasDraft()&&m.month&&step>=1&&!raw().some(x=>x.month===m.month))autosave();
 if(!demo&&hasDraft()&&new URLSearchParams(location.search).has("v"))view="flow";
 render();
 }
