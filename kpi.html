@@ -79,7 +79,7 @@ textarea{font-size:17px;min-height:90px;resize:vertical}
 
 <script>
 {
-const KPI_VERSION="1797600002";
+const KPI_VERSION="1797600004";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/KPI_VERSION="([^"]+)"/);if(m&&m[1]!==KPI_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
 
@@ -116,12 +116,14 @@ const KPIS=[
  {id:"costHire",name:"Cost per hire",unit:"$",calc:m=>money(m.spend,m.hired),math:m=>`$${n(m.spend)} ÷ ${n(m.hired)} hired`,why:"Compare it with what one good cleaner brings in each month. It's almost always worth it.",lowIsGood:true}
 ];
 const FUNNEL=["applied","qualified","scheduled","showed","offers","hired"];
-// Sample company for demos. Made-up numbers, no real client or candidate data.
-const DEMO_NAME="Sparkle Clean Co.";
+// Demo company. Rates and cost per hire are the real Sep-Nov 2026 averages of residential cleaning
+// companies using Chill ATS (from CATS), scaled to 150-180 applicants a month. No company or candidate data.
+const DEMO_NAME="Sample cleaning company";
+const DEMO_NOTE="Its rates and cost per hire are real averages from about 50 residential cleaning companies using Chill ATS (September to November 2026), shown at 150 to 180 applicants a month. No company or candidate names.";
 const DEMO=[
- {month:"2026-09",applied:"62",ko:"12",qualified:"45",scheduled:"20",showed:"11",noshow:"8",offers:"6",hired:"4",spend:"650",notes:""},
- {month:"2026-10",applied:"58",ko:"10",qualified:"44",scheduled:"24",showed:"15",noshow:"6",offers:"8",hired:"6",spend:"640",notes:"Started reminder texts the day before and the morning of each interview."},
- {month:"2026-11",applied:"49",ko:"8",qualified:"38",scheduled:"22",showed:"16",noshow:"4",offers:"9",hired:"7",spend:"600",notes:"Made offers the same day as the interview."}
+ {month:"2026-09",applied:"180",ko:"43",qualified:"122",scheduled:"106",showed:"24",noshow:"49",offers:"5",hired:"4",spend:"1285",notes:""},
+ {month:"2026-10",applied:"168",ko:"41",qualified:"113",scheduled:"104",showed:"32",noshow:"61",offers:"7",hired:"6",spend:"1368",notes:""},
+ {month:"2026-11",applied:"150",ko:"34",qualified:"92",scheduled:"93",showed:"31",noshow:"57",offers:"6",hired:"5",spend:"1237",notes:""}
 ];
 let demo=new URLSearchParams(location.search).has("demo");
 
@@ -185,7 +187,7 @@ function renderResult(){
     return `<div class="kpi"><div class="top"><span class="name">${k.name}</span><span class="val">${fmt(k,v)}</span></div><div class="math">${v==null?"Needs more numbers":k.math(m)+extra}</div>${st||ch?`<div class="meta">${st}${ch}</div>`:""}${k.why&&v!=null?`<p>${k.why}</p>`:""}</div>`;
   }).join("");
   const spendNote=demo?"":!has(m.spend)||+m.spend===0?`<div class="note noprint">Add what you spent on job ads to see cost per applicant and cost per hire. <a href="#" id="addspend" style="color:var(--accent);font-weight:600">Add it now</a></div>`:"";
-  app.innerHTML=`<div class="printhead">Hiring KPIs · ${demo?DEMO_NAME+" (sample) · ":""}${esc(mName(m.month))}</div>
+  app.innerHTML=`<div class="printhead">Hiring KPIs · ${demo?DEMO_NAME+" · ":""}${esc(mName(m.month))}</div>
   <div class="big"><div class="n">${n(m.hired)}</div><div class="of">${+m.hired===1?"hire":"hires"} in ${esc(mName(m.month))} from ${n(m.applied)} applicants</div></div>
   <h2>Your hiring funnel</h2>
   <div class="funnel">${FUNNEL.map(k=>`<div class="row"><span>${F[k].name}</span><div class="track"><i style="width:${(+m[k]||0)/max*100}%"></i></div><em>${n(m[k])}</em></div>`).join("")}</div>
@@ -201,7 +203,7 @@ function renderResult(){
 function renderHome(){
   const l=all(),app=$("#app");
   const list=l.length?l.map((x,i)=>`<button class="card" data-open="${i}"><span><b>${esc(mName(x.month))}</b><small>${n(x.applied)} applied · ${n(x.showed)} showed up · ${n(x.hired)} hired</small></span><strong>${n(x.hired)} <small style="display:inline">hired</small></strong></button>`).join(""):`<div class="empty">No months saved yet.</div>`;
-  if(demo){app.innerHTML=`<div class="note" style="margin-top:28px"><b>Example: ${DEMO_NAME}.</b> Sample numbers for a made-up cleaning company, so you can see how it works. Nothing here is saved.</div>
+  if(demo){app.innerHTML=`<div class="note" style="margin-top:28px"><b>Example: ${DEMO_NAME}.</b> ${DEMO_NOTE} Nothing here is saved.</div>
   <h1 style="margin-top:22px">Hiring KPIs</h1><p class="hint">Tap a month to see its KPIs, or compare all 3.</p>${list}
   <div class="stack" style="margin-top:18px"><button class="btn main" id="cmp">Compare months side by side</button><button class="btn" id="exitdemo">Leave the example and use my numbers</button></div>`;return}
   app.innerHTML=`<h1 style="margin-top:34px">Hiring KPIs</h1><p class="hint" style="margin-bottom:10px"><b style="color:var(--ink)">KPI = Key Performance Indicator.</b> The few numbers that tell you how your hiring is going.</p><p class="hint">Once a month, count where your applicants went. In 5 minutes you'll know your show-up rate, how many applicants it takes to hire one person, and what each hire costs.</p>
@@ -223,7 +225,7 @@ function renderCompare(){
   const l=all().slice(0,6).reverse();
   const cols=l.map(x=>`<th>${MONTHS[+x.month.split("-")[1]-1].slice(0,3)} ${x.month.slice(2,4)}</th>`).join("");
   const row=(name,fn)=>`<tr><td>${name}</td>${l.map(x=>`<td>${fn(x)}</td>`).join("")}</tr>`;
-  $("#app").innerHTML=`<div class="printhead">Hiring KPIs · ${demo?DEMO_NAME+" (sample) · ":""}last ${l.length} months</div><div style="height:28px" class="noprint"></div><h1>Month by month</h1><p class="hint">Your last ${l.length} saved months, oldest on the left.</p>
+  $("#app").innerHTML=`<div class="printhead">Hiring KPIs · ${demo?DEMO_NAME+" · ":""}last ${l.length} months</div><div style="height:28px" class="noprint"></div><h1>Month by month</h1><p class="hint">Your last ${l.length} saved months, oldest on the left.</p>
   <div class="scroll"><table class="tbl"><thead><tr><th></th>${cols}</tr></thead><tbody>
   <tr class="sec"><td colspan="${l.length+1}">COUNTS</td></tr>
   ${Object.keys(F).filter(k=>k!=="spend").map(k=>row(F[k].name,x=>n(x[k]))).join("")}
