@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hiring Numbers Tracker</title>
+<meta name="claude:search" content="A calm, step-by-step monthly hiring numbers tracker for cleaning businesses. The owner enters a month's applicants, knockouts, qualified, interviews scheduled, show-ups, no-shows, offers, hires and ad spend, and gets show-up rate, offer acceptance, hires per 100 applicants and cost per hire, compared with last month and their goals.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--soft:#f6f7f9;--ink:#1d2433;--muted:#6b7385;--line:#e6e8ec;--accent:#2563a8;--good:#2e8a57;--bad:#c0453f;--warn:#b7791f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
+header b{font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px}
+.lnk{background:none;border:0;color:var(--accent);font:inherit;font-size:15px;font-weight:500;cursor:pointer;padding:8px 0;text-decoration:none}
+.bar{height:4px;background:var(--soft);border-radius:4px;margin:28px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
+.step{font-size:14px;color:var(--muted)}
+h1{font-size:30px;line-height:1.15;margin:8px 0 6px;font-weight:700}
+h2{font-size:20px;margin:34px 0 6px}
+.hint{color:var(--muted);margin:0 0 28px;font-size:16px}
+label{display:block;font-size:17px;font-weight:600;margin:0 0 2px;color:var(--ink)}
+.sub{display:block;font-size:14px;color:var(--muted);margin:0 0 8px;font-weight:400}
+input,textarea{width:100%;font:inherit;font-size:20px;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:12px;padding:13px 15px;margin-bottom:24px}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);background:#fff}
+textarea{font-size:17px;min-height:90px;resize:vertical}
+.money{position:relative}.money span{position:absolute;left:15px;top:14px;font-size:20px;color:var(--muted)}.money input{padding-left:32px}
+.nav{display:flex;gap:12px;margin:34px 0 60px}
+.btn{flex:1;min-height:56px;border-radius:14px;font:inherit;font-size:17px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;display:flex;align-items:center;justify-content:center;padding:0 16px}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#fff;flex:2}
+.stack{display:flex;flex-direction:column;gap:12px;margin:26px 0 60px}
+.stack .btn{flex:none}
+.big{text-align:center;margin:18px 0 8px}
+.big .n{font-size:84px;font-weight:700;line-height:1}
+.big .of{color:var(--muted);font-size:16px}
+.funnel .row{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:16px}
+.funnel .row span{flex:0 0 42%}
+.funnel .track{flex:1;height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.funnel .track i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.funnel em{font-style:normal;font-weight:600;width:44px;text-align:right}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.kpi .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.kpi .name{font-weight:600;font-size:17px}
+.kpi .val{font-size:28px;font-weight:700;white-space:nowrap}
+.kpi .math{color:var(--muted);font-size:14px}
+.kpi .meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:6px}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:13px;font-weight:600}
+.pill.ok{background:#e7f4ec;color:var(--good)}.pill.low{background:#fdf3e2;color:var(--warn)}
+.up{color:var(--good)}.down{color:var(--bad)}.flat{color:var(--muted)}
+.kpi p{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;background:#fff;width:100%;font:inherit;text-align:left;color:var(--ink)}
+.card small{display:block;color:var(--muted);font-size:14px}
+.card strong{font-size:22px;white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 10px}
+.tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left;white-space:normal}
+.tbl thead th{color:var(--muted);font-weight:600;font-size:13px}
+.tbl tr.sec td{color:var(--muted);font-size:13px;font-weight:600;padding-top:16px;border-bottom:0}
+.scroll{overflow-x:auto}
+.note{background:#fff8e8;border-radius:12px;padding:14px 16px;margin-top:22px;font-size:15px;color:#5c4a1e}
+.tip{background:#f5f9fe;border-radius:12px;padding:12px 16px;margin:-8px 0 24px;font-size:15px;color:#29466b}
+.del{color:var(--bad);background:none;border:0;font:inherit;font-size:14px;cursor:pointer;padding:6px 0}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+.printhead{display:none}
+@media(max-width:480px){h1{font-size:26px}.big .n{font-size:68px}.funnel .row span{flex-basis:46%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header,.nav,.stack,.bar,.step,.noprint{display:none!important}.printhead{display:block;font-size:13px;color:var(--muted);margin-top:10px}.kpi{break-inside:avoid}body{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b><img src="https://import.cdn.thinkific.com/202379%2Fcustom_site_themes%2Fid%2FnhEqGG8VRSqEjC3IU9WE_cbf-new-logo-thinkific-header.png" alt="Cleaning Business Fundamentals" style="height:34px;width:auto;background:#1b2a5e;padding:4px 10px;border-radius:8px" onerror="this.remove()">Hiring Numbers</b><button class="lnk" id="home">⌂ Home</button></div></header>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KPI_VERSION="1797600000";
+// Auto-update: if a newer version is live, reload once so members never see an old copy.
+(async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/KPI_VERSION="([^"]+)"/);if(m&&m[1]!==KPI_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
+
+const KEY="cbf-kpi-months-v1", GKEY="cbf-kpi-goals-v1", DRAFT="cbf-kpi-draft-v1";
+// The numbers each month. "when" explains which people to count.
+const F={
+ applied:{name:"Applied",when:"New people who applied this month."},
+ ko:{name:"Knocked out",when:"Of those, how many failed a must-have (no ride, no phone, won't pass a background check, too far away...)."},
+ qualified:{name:"Qualified",when:"Of those, how many passed your screening and are worth an interview."},
+ scheduled:{name:"Interviews scheduled",when:"Interviews booked this month, no matter when the person applied."},
+ showed:{name:"Showed up",when:"Interviews this month where the person actually came."},
+ noshow:{name:"No-shows",when:"Interviews this month where the person didn't come and didn't cancel."},
+ offers:{name:"Job offers made",when:"Offers you made this month."},
+ hired:{name:"Hired",when:"Offers accepted this month."},
+ spend:{name:"Spent on job ads",when:"Indeed and any other job ads for this month. Leave blank if you don't know yet."}
+};
+const STEPS=[
+ {t:"Which month?",h:"Pick the month you're counting. One month at a time works best.",f:[]},
+ {t:"Applicants",h:"Count the people who applied this month.",f:["applied","ko","qualified"]},
+ {t:"Interviews",h:"Count interviews that were on the calendar this month.",f:["scheduled","showed","noshow"],tip:"Interviews booked for later this month that haven't happened yet only go in Scheduled."},
+ {t:"Offers and hires",h:"Count what happened this month.",f:["offers","hired"]},
+ {t:"What did you spend?",h:"This gives you cost per applicant and cost per hire.",f:["spend"]}
+];
+const RESULT=STEPS.length;
+// Starting goals. Members can change them on the Goals screen.
+const GOALS0={qualifiedRate:70,showRate:70,offerRate:60,acceptRate:70,per100:10,costHire:""};
+const KPIS=[
+ {id:"qualifiedRate",name:"Qualified rate",unit:"%",calc:m=>pct(m.qualified,m.applied),math:m=>`${n(m.qualified)} of ${n(m.applied)} applicants`,why:"Low? Your ad may be pulling the wrong people. Say the must-haves (license, schedule, area) right in the ad."},
+ {id:"showRate",name:"Show-up rate",unit:"%",calc:m=>pct(m.showed,(+m.showed||0)+(+m.noshow||0)),math:m=>`${n(m.showed)} of ${(+m.showed||0)+(+m.noshow||0)} interviews that happened`,why:"Low? Call or text within an hour of the application, book within 2 days, and send a reminder the day before and the morning of.",noshow:true},
+ {id:"offerRate",name:"Offer rate",unit:"%",calc:m=>pct(m.offers,m.showed),math:m=>`${n(m.offers)} offers from ${n(m.showed)} interviewed`,why:"Very low means screening is letting the wrong people through. Very high can mean you're settling."},
+ {id:"acceptRate",name:"Offers accepted",unit:"%",calc:m=>pct(m.hired,m.offers),math:m=>`${n(m.hired)} of ${n(m.offers)} offers`,why:"Low? Check your pay, schedule and how fast you make the offer. Good people get other offers within days."},
+ {id:"per100",name:"Hires per 100 applicants",unit:"",calc:m=>+m.applied?Math.round(m.hired/m.applied*100):null,math:m=>`${n(m.hired)} hired from ${n(m.applied)} applicants`,why:"Your whole funnel in one number. Use it to plan: need 2 hires at 10 per 100? You need about 20 applicants."},
+ {id:"costApp",name:"Cost per applicant",unit:"$",calc:m=>money(m.spend,m.applied),math:m=>`$${n(m.spend)} ÷ ${n(m.applied)} applicants`,why:"",nogoal:true},
+ {id:"costHire",name:"Cost per hire",unit:"$",calc:m=>money(m.spend,m.hired),math:m=>`$${n(m.spend)} ÷ ${n(m.hired)} hired`,why:"Compare it with what one good cleaner brings in each month. It's almost always worth it.",lowIsGood:true}
+];
+const FUNNEL=["applied","qualified","scheduled","showed","offers","hired"];
+
+const $=q=>document.querySelector(q);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n=v=>v===""||v==null?"0":String(v);
+const has=v=>v!==""&&v!=null&&!isNaN(+v);
+function pct(a,b){return has(a)&&+b?Math.round(+a/+b*100):null}
+function money(a,b){return has(a)&&+a>0&&+b?Math.round(+a/+b*100)/100:null}
+const fmt=(k,v)=>v==null?"–":k.unit==="%"?v+"%":k.unit==="$"?"$"+(v>=1000?Math.round(v).toLocaleString():v.toFixed(2)):String(v);
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const mName=ym=>{if(!ym)return "";const [y,m]=ym.split("-");return MONTHS[+m-1]+" "+y};
+const thisMonth=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+const blank=()=>({month:thisMonth(),applied:"",ko:"",qualified:"",scheduled:"",showed:"",noshow:"",offers:"",hired:"",spend:"",notes:""});
+
+function all(){try{return (JSON.parse(localStorage.getItem(KEY))||[]).sort((a,b)=>b.month.localeCompare(a.month))}catch{return[]}}
+function store(l){try{localStorage.setItem(KEY,JSON.stringify(l))}catch{}}
+function goals(){try{return Object.assign({},GOALS0,JSON.parse(localStorage.getItem(GKEY))||{})}catch{return{...GOALS0}}}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800)}
+
+let view="home",step=0,m=blank(),editing=false;
+try{const d=JSON.parse(localStorage.getItem(DRAFT));if(d&&d.m){m=Object.assign(blank(),d.m);step=Math.min(d.step||0,RESULT);editing=!!d.editing}}catch{}
+function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({m,step,editing}))}catch{}}
+function clearDraft(){try{localStorage.removeItem(DRAFT)}catch{}}
+const hasDraft=()=>{try{return !!localStorage.getItem(DRAFT)}catch{return false}};
+
+function prevOf(month){return all().find(x=>x.month<month)}
+
+function field(k){
+  const f=F[k],v=m[k];
+  const inp=`<input id="f-${k}" data-k="${k}" type="number" inputmode="${k==="spend"?"decimal":"numeric"}" min="0" step="${k==="spend"?"0.01":"1"}" value="${esc(v)}" placeholder="${k==="spend"?"0.00":"0"}">`;
+  return `<label for="f-${k}">${f.name}</label><span class="sub">${f.when}</span>${k==="spend"?`<div class="money"><span>$</span>${inp}</div>`:inp}`;
+}
+function render(){
+  $("#home").hidden=view==="home";
+  if(view==="home")return renderHome();
+  if(view==="goals")return renderGoals();
+  if(view==="compare")return renderCompare();
+  const app=$("#app");
+  if(step===RESULT)return renderResult();
+  const S=STEPS[step];
+  let body="";
+  if(step===0)body=`<label for="month">Month</label><span class="sub">Most people do last month, at the start of each new month.</span><input id="month" type="month" value="${esc(m.month)}">`;
+  else body=S.f.map(field).join("")+(S.tip?`<div class="tip">${S.tip}</div>`:"")+(step===STEPS.length-1?`<label for="notes">Anything to remember about this month?</label><span class="sub">Optional. Like "raised pay to $18" or "new ad on Dec 3".</span><textarea id="notes">${esc(m.notes)}</textarea>`:"");
+  app.innerHTML=`<div class="bar"><i style="width:${(step+1)/(RESULT+1)*100}%"></i></div><div class="step">Step ${step+1} of ${RESULT+1}${step?` · ${mName(m.month)}`:""}</div><h1>${S.t}</h1><p class="hint">${S.h}</p>${body}
+  <div class="nav">${step>0?`<button class="btn" data-go="-1">Back</button>`:""}<button class="btn main" data-go="1">${step===STEPS.length-1?"See my numbers":"Next"}</button></div>`;
+  const first=app.querySelector("input");if(first&&step>0&&!first.value)first.focus();
+}
+
+function renderResult(){
+  const g=goals(),p=prevOf(m.month),app=$("#app");
+  const max=Math.max(1,...FUNNEL.map(k=>+m[k]||0));
+  const kpis=KPIS.map(k=>{
+    const v=k.calc(m); if(v==null&&k.unit==="$")return "";
+    const pv=p?k.calc(p):null, goal=k.nogoal?"":g[k.id];
+    let st="";
+    if(v!=null&&goal!==""&&goal!=null){const ok=k.lowIsGood?v<=+goal:v>=+goal;st=`<span class="pill ${ok?"ok":"low"}">${ok?"✓ At goal":"Below goal"} (${k.lowIsGood?"under ":""}${fmt(k,+goal)})</span>`}
+    let ch="";
+    if(v!=null&&pv!=null){const d=Math.round((v-pv)*100)/100;const better=k.lowIsGood?d<0:d>0;ch=d===0?`<span class="flat">Same as ${MONTHS[+p.month.split("-")[1]-1]}</span>`:`<span class="${better?"up":"down"}">${d>0?"▲":"▼"} ${k.unit==="$"?"$"+Math.abs(d).toFixed(k.unit==="$"&&Math.abs(d)<100?2:0):Math.abs(d)+(k.unit==="%"?(Math.abs(d)===1?" pt":" pts"):"")} vs ${MONTHS[+p.month.split("-")[1]-1]} (${fmt(k,pv)})</span>`}
+    const extra=k.noshow&&v!=null?` · No-show rate ${100-v}%`:"";
+    return `<div class="kpi"><div class="top"><span class="name">${k.name}</span><span class="val">${fmt(k,v)}</span></div><div class="math">${v==null?"Needs more numbers":k.math(m)+extra}</div>${st||ch?`<div class="meta">${st}${ch}</div>`:""}${k.why&&v!=null?`<p>${k.why}</p>`:""}</div>`;
+  }).join("");
+  const spendNote=!has(m.spend)||+m.spend===0?`<div class="note noprint">Add what you spent on job ads to see cost per applicant and cost per hire. <a href="#" id="addspend" style="color:var(--accent);font-weight:600">Add it now</a></div>`:"";
+  app.innerHTML=`<div class="printhead">Hiring Numbers · ${esc(mName(m.month))}</div>
+  <div class="big"><div class="n">${n(m.hired)}</div><div class="of">${+m.hired===1?"hire":"hires"} in ${esc(mName(m.month))} from ${n(m.applied)} applicants</div></div>
+  <h2>Your hiring funnel</h2>
+  <div class="funnel">${FUNNEL.map(k=>`<div class="row"><span>${F[k].name}</span><div class="track"><i style="width:${(+m[k]||0)/max*100}%"></i></div><em>${n(m[k])}</em></div>`).join("")}</div>
+  <p class="hint" style="font-size:14px;margin-top:6px">Also: ${n(m.ko)} knocked out · ${n(m.noshow)} no-shows${has(m.spend)&&+m.spend?` · $${(+m.spend).toLocaleString()} on ads`:""}</p>
+  <h2>Your numbers</h2>
+  ${kpis}${spendNote}
+  ${m.notes?`<h2>Notes</h2><p style="white-space:pre-wrap;font-size:16px">${esc(m.notes)}</p>`:""}
+  <p class="hint" style="font-size:13px;margin-top:20px">Goals are starting points. Change them anytime under Goals on the Home screen.</p>
+  <div class="stack"><button class="btn main" id="save">${editing?"Save changes":"Save this month"}</button><button class="btn" id="print">Print or save as PDF</button><button class="btn" data-go="-${RESULT}">Change a number</button>${editing?`<button class="del" id="delm">Delete this month</button>`:""}</div>`;
+  const as=$("#addspend");if(as)as.onclick=e=>{e.preventDefault();step=STEPS.length-1;saveDraft();render()};
+}
+
+function renderHome(){
+  const l=all(),app=$("#app");
+  app.innerHTML=`<h1 style="margin-top:34px">Hiring Numbers</h1><p class="hint">Once a month, count where your applicants went. In 5 minutes you'll know your show-up rate, how many applicants it takes to hire one person, and what each hire costs.</p>
+  <div class="stack" style="margin:0 0 10px">${hasDraft()?`<button class="btn main" id="cont">Continue ${esc(mName(m.month))}</button><button class="btn" id="new">Start a new month</button>`:`<button class="btn main" id="new">Add a month</button>`}</div>
+  <h2>Saved months</h2>
+  ${l.length?l.map((x,i)=>`<button class="card" data-open="${i}"><span><b>${esc(mName(x.month))}</b><small>${n(x.applied)} applied · ${n(x.showed)} showed up · ${n(x.hired)} hired</small></span><strong>${n(x.hired)} <small style="display:inline">hired</small></strong></button>`).join(""):`<div class="empty">No months saved yet.</div>`}
+  <div class="stack" style="margin-top:18px">${l.length>1?`<button class="btn" id="cmp">Compare months side by side</button>`:""}<button class="btn" id="gl">Goals</button><a class="btn" href="pdf/Hiring-KPIs-Guide.pdf" target="_blank" rel="noopener">Printable guide (PDF)</a><a class="btn" href="./">Interview Scorecard</a></div>
+  <p class="hint" style="font-size:13px">Your numbers are saved on this device only.</p>`;
+}
+
+function renderGoals(){
+  const g=goals();
+  $("#app").innerHTML=`<div style="height:28px"></div><h1>Goals</h1><p class="hint">These show as "At goal" or "Below goal" on each month. Start with these and adjust once you have 3 months of your own numbers.</p>
+  ${KPIS.filter(k=>!k.nogoal).map(k=>`<label for="g-${k.id}">${k.name}${k.unit==="%"?" (%)":""}</label><span class="sub">${k.lowIsGood?"At or under this amount. Leave blank for no goal.":"At or above this."}</span>${k.unit==="$"?`<div class="money"><span>$</span><input id="g-${k.id}" data-g="${k.id}" type="number" min="0" inputmode="decimal" value="${esc(g[k.id])}"></div>`:`<input id="g-${k.id}" data-g="${k.id}" type="number" min="0" inputmode="numeric" value="${esc(g[k.id])}">`}`).join("")}
+  <div class="stack"><button class="btn main" id="savegoals">Save goals</button><button class="btn" id="resetgoals">Back to starting goals</button></div>`;
+}
+
+function renderCompare(){
+  const l=all().slice(0,6).reverse();
+  const cols=l.map(x=>`<th>${MONTHS[+x.month.split("-")[1]-1].slice(0,3)} ${x.month.slice(2,4)}</th>`).join("");
+  const row=(name,fn)=>`<tr><td>${name}</td>${l.map(x=>`<td>${fn(x)}</td>`).join("")}</tr>`;
+  $("#app").innerHTML=`<div class="printhead">Hiring Numbers · last ${l.length} months</div><div style="height:28px" class="noprint"></div><h1>Month by month</h1><p class="hint">Your last ${l.length} saved months, oldest on the left.</p>
+  <div class="scroll"><table class="tbl"><thead><tr><th></th>${cols}</tr></thead><tbody>
+  <tr class="sec"><td colspan="${l.length+1}">COUNTS</td></tr>
+  ${Object.keys(F).filter(k=>k!=="spend").map(k=>row(F[k].name,x=>n(x[k]))).join("")}
+  ${row("Spent on ads",x=>has(x.spend)&&+x.spend?"$"+Math.round(+x.spend).toLocaleString():"–")}
+  <tr class="sec"><td colspan="${l.length+1}">RATES</td></tr>
+  ${KPIS.map(k=>row(k.name,x=>fmt(k,k.calc(x)))).join("")}
+  </tbody></table></div>
+  <div class="stack"><button class="btn main" id="print">Print or save as PDF</button></div>`;
+}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,[data-open]");if(!t)return;
+  if(t.id==="home"){view="home";render();scrollTo(0,0);return}
+  if(t.dataset.go){
+    const d=+t.dataset.go;
+    if(d>0&&step===0&&!m.month){toast("Pick a month");return}
+    if(d>0&&step===1&&!has(m.applied)){toast("Add how many applied (0 is fine)");$("#f-applied").focus();return}
+    if(d>0&&step===0&&!editing&&all().some(x=>x.month===m.month)){toast(mName(m.month)+" is already saved. Opening it.");const x=all().find(x=>x.month===m.month);m=Object.assign(blank(),x);editing=true;step=RESULT;saveDraft();render();return}
+    step=Math.max(0,Math.min(RESULT,step+d));saveDraft();render();scrollTo(0,0);return}
+  if(t.id==="new"){m=blank();step=0;editing=false;view="flow";saveDraft();render();return}
+  if(t.id==="cont"){view="flow";render();return}
+  if(t.dataset.open!=null){m=Object.assign(blank(),all()[+t.dataset.open]);editing=true;step=RESULT;view="flow";saveDraft();render();scrollTo(0,0);return}
+  if(t.id==="save"){const l=all().filter(x=>x.month!==m.month);l.push({...m});store(l);clearDraft();toast(mName(m.month)+" saved");view="home";render();scrollTo(0,0);return}
+  if(t.id==="delm"){if(t.dataset.armed){store(all().filter(x=>x.month!==m.month));clearDraft();toast("Deleted");view="home";render()}else{t.dataset.armed="1";t.textContent="Tap again to delete"}return}
+  if(t.id==="print"){window.print();return}
+  if(t.id==="gl"){view="goals";render();scrollTo(0,0);return}
+  if(t.id==="cmp"){view="compare";render();scrollTo(0,0);return}
+  if(t.id==="savegoals"){const g={};document.querySelectorAll("[data-g]").forEach(i=>g[i.dataset.g]=i.value);try{localStorage.setItem(GKEY,JSON.stringify(g))}catch{}toast("Goals saved");view="home";render();return}
+  if(t.id==="resetgoals"){try{localStorage.removeItem(GKEY)}catch{}toast("Starting goals restored");render();return}
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.k){m[t.dataset.k]=t.value===""?"":String(Math.max(0,+t.value));saveDraft()}
+  if(t.id==="month"){m.month=t.value;saveDraft()}
+  if(t.id==="notes"){m.notes=t.value;saveDraft()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"&&view==="flow"){const ins=[...document.querySelectorAll("#app input")];const i=ins.indexOf(e.target);if(i>=0&&i<ins.length-1)ins[i+1].focus();else{const b=document.querySelector("[data-go='1']");if(b)b.click()}}});
+if(hasDraft()&&new URLSearchParams(location.search).has("v"))view="flow";
+render();
+}
+</script>
+</body>
+</html>

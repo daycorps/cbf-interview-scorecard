@@ -124,7 +124,7 @@ const blank=()=>({id:null,name:"",date:today(),interviewer:"",type:"In person",p
 // TEST MODE: pre-fills pages 1 and 2 so testing starts at page 3. Set to false before launch to CBF members.
 const TEST_MODE=false;
 const fresh=()=>{const b=blank();if(TEST_MODE){b.name="Test Candidate";b.interviewer="Tester";b.ko=KO.map(()=>true)}return b};
-const APP_VERSION="1797453998";
+const APP_VERSION="1797600001";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
 // LEAD CAPTURE: name/email/company before using the app, sent to Chill ATS. Keep false until Eric OKs collecting CBF members' emails.
@@ -334,7 +334,8 @@ function renderList(){
    <button class="btn main" id="new" style="width:100%;margin:8px 0 10px;font-size:18px;padding:16px">+ Start a new interview</button>
    ${unfinished?`<button class="btn" id="continue" style="width:100%;margin-bottom:10px">Continue unfinished interview${s.name?": "+esc(s.name):""}</button>`:""}
    <h2 style="font-size:18px;margin:22px 0 4px">Saved candidates</h2><p class="hint" style="margin-top:0">Everything you saved is here. Tap a name to open it. Saved in this browser only.</p>`+
-   (l.length?l.map(({c,r})=>`<button class="card" data-open="${esc(c.id)}"><div>${esc(c.name)}<small>${esc(c.date)} · <span style="color:${r.color}">${r.label}</span> · Open ›</small></div><strong>${r.total}</strong></button><button class="del" data-del="${esc(c.id)}">Delete</button>`).join(""):`<div class="empty">No one saved yet.</div>`);
+   (l.length?l.map(({c,r})=>`<button class="card" data-open="${esc(c.id)}"><div>${esc(c.name)}<small>${esc(c.date)} · <span style="color:${r.color}">${r.label}</span> · Open ›</small></div><strong>${r.total}</strong></button><button class="del" data-del="${esc(c.id)}">Delete</button>`).join(""):`<div class="empty">No one saved yet.</div>`)+
+   `<h2 style="font-size:18px;margin:30px 0 8px">More tools</h2><a class="card" href="kpi.html" style="text-decoration:none"><div>Hiring Numbers<small>Track applicants, show-ups, hires and cost per hire each month</small></div><span style="color:var(--accent)">Open ›</span></a><a class="card" href="pdf/Interview-Scorecard.pdf" target="_blank" rel="noopener" style="text-decoration:none;margin-top:10px"><div>Printable scorecard (PDF)<small>For interviews on paper</small></div><span style="color:var(--accent)">Open ›</span></a>`;
 }
 
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.f)s[t.dataset.f]=t.value;if(t.dataset.note)s.notes[t.dataset.note]=t.value;saveDraft()});
