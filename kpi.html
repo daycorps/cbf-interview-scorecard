@@ -114,9 +114,10 @@ const STEPS=[
 ];
 const RESULT=STEPS.length;
 // Starting goals. Members can change them on the Goals screen.
-const GOALS0={qualifiedRate:"",showRate:"",offerRate:"",acceptRate:"",per100:"",costHire:""};
+const GOALS0={qualifiedRate:"",schedRate:"",showRate:"",offerRate:"",acceptRate:"",per100:"",costHire:""};
 const KPIS=[
  {id:"qualifiedRate",name:"Qualified rate",unit:"%",calc:m=>pct(m.qualified,m.applied),math:m=>`${n(m.qualified)} of ${n(m.applied)} applicants`,why:""},
+ {id:"schedRate",name:"Qualified to interview",unit:"%",calc:m=>pct(m.scheduled,m.qualified),math:m=>`${n(m.scheduled)} interviews scheduled from ${n(m.qualified)} qualified`,why:""},
  {id:"showRate",name:"Show-up rate",unit:"%",calc:m=>pct(m.showed,(+m.showed||0)+(+m.noshow||0)),math:m=>`${n(m.showed)} of ${(+m.showed||0)+(+m.noshow||0)} interviews that happened`,why:"",noshow:true},
  {id:"offerRate",name:"Offer rate",unit:"%",calc:m=>pct(m.offers,m.showed),math:m=>`${n(m.offers)} offers from ${n(m.showed)} interviewed`,why:""},
  {id:"acceptRate",name:"Offers accepted",unit:"%",calc:m=>pct(m.hired,m.offers),math:m=>`${n(m.hired)} of ${n(m.offers)} offers`,why:""},
