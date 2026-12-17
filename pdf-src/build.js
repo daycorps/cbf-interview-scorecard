@@ -79,16 +79,17 @@ const K=[
 ['Cost per hire','Ad spend ÷ Hired','Set your own','Compare with what one good cleaner brings in each month.']];
 const C=[['Applied','New people who applied this month.'],['Knocked out','Of those, how many failed a must-have (no ride, no phone, background check, too far away).'],['Qualified','Of those, how many passed screening and are worth an interview.'],['Interviews scheduled','Interviews booked this month, no matter when the person applied.'],['Showed up','Interviews this month where the person actually came.'],['No-shows','Interviews this month where the person didn\'t come and didn\'t cancel.'],['Job offers made','Offers made this month.'],['Hired','Offers accepted this month.'],['Spent on job ads','Indeed and any other job ads for the month.']];
 const months=6;
-const kp=html('Hiring Numbers: Monthly KPI Guide',`<style>body{font-size:10pt;line-height:1.35}h1{font-size:19pt}h2{margin:12px 0 5px}td,th{padding:4px 7px}.trk td{height:21px}</style>
-${brand('Hiring Numbers')}
-<h1>Hiring Numbers: Monthly KPI Guide</h1>
+const kp=html('Hiring KPIs (Key Performance Indicators)',`<style>body{font-size:10pt;line-height:1.35}h1{font-size:19pt}h2{margin:12px 0 5px}td,th{padding:4px 7px}.trk td{height:21px}</style>
+${brand('Hiring KPIs')}
+<h1>Hiring KPIs</h1>
+<p style="margin:0 0 4px"><b>KPI = Key Performance Indicator.</b> The few numbers that tell you how your hiring is going.</p>
 <p class="muted">Once a month, count where your applicants went. Five minutes tells you your show-up rate, how many applicants it takes to make one hire, and what each hire costs.</p>
 <h2>1. Count these 9 numbers each month</h2>
 <table class="small"><tr><th style="width:170px">Number</th><th>Who to count</th></tr>${C.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</table>
 <p class="small muted">Applied, Knocked out and Qualified count people who applied that month. Interviews, offers and hires count what happened that month, whenever the person applied. Interviews booked for later only go in Scheduled.</p>
 <h2>2. Work out your KPIs <span class="small muted" style="font-weight:400">· Starting goals are a place to begin. After 3 months, set your own.</span></h2>
 <table class="small"><tr><th style="width:150px">KPI</th><th style="width:170px">Math</th><th style="width:85px">Starting goal</th><th>If it's off</th></tr>${K.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table>
-<div class="trait">${brand('Hiring Numbers')}
+<div class="trait">${brand('Hiring KPIs')}
 <h1>Monthly tracker</h1><p class="muted">Fill in one column per month. Compare across the row to see what's getting better.</p>
 <table class="trk"><tr><th style="width:190px"></th>${Array.from({length:months},()=>`<th>Month:<br>&nbsp;</th>`).join('')}</tr>
 <tr><th colspan="${months+1}">COUNTS</th></tr>
@@ -96,9 +97,9 @@ ${C.map(r=>`<tr><td>${r[0]}</td>${'<td></td>'.repeat(months)}</tr>`).join('')}
 <tr><th colspan="${months+1}">KPIs</th></tr>
 ${K.map(r=>`<tr><td>${r[0]}</td>${'<td></td>'.repeat(months)}</tr>`).join('')}
 </table>
-<h2>Example month</h2>
-<table class="small"><tr><td>Applied 50 · Knocked out 10 · Qualified 40 · Scheduled 24 · Showed up 15 · No-shows 5 · Offers 9 · Hired 6 · Ads $600</td></tr>
-<tr><td>Qualified rate 80% · Show-up rate 75% · Offer rate 60% · Offers accepted 67% · Hires per 100 applicants 12 · Cost per applicant $12 · Cost per hire $100</td></tr></table>
+<h2>Example: Sparkle Clean Co., November <span class="small muted" style="font-weight:400">· sample numbers for a made-up company</span></h2>
+<table class="small"><tr><td>Applied 49 · Knocked out 8 · Qualified 38 · Scheduled 22 · Showed up 16 · No-shows 4 · Offers 9 · Hired 7 · Ads $600</td></tr>
+<tr><td>Qualified rate 78% · Show-up rate 80% · Offer rate 56% · Offers accepted 78% · Hires per 100 applicants 14 · Cost per applicant $12.24 · Cost per hire $85.71</td></tr></table>
 <p class="small muted" style="margin-top:14px">Online version (does the math and compares months for you): ${SITE}/kpi.html</p></div>`);
 
 (async()=>{

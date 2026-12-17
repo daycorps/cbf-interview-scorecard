@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hiring Numbers Tracker</title>
-<meta name="claude:search" content="A calm, step-by-step monthly hiring numbers tracker for cleaning businesses. The owner enters a month's applicants, knockouts, qualified, interviews scheduled, show-ups, no-shows, offers, hires and ad spend, and gets show-up rate, offer acceptance, hires per 100 applicants and cost per hire, compared with last month and their goals.">
+<title>Hiring KPIs (Key Performance Indicators)</title>
+<meta name="claude:search" content="A calm, step-by-step monthly hiring KPI (key performance indicator) tracker for cleaning businesses. The owner enters a month's applicants, knockouts, qualified, interviews scheduled, show-ups, no-shows, offers, hires and ad spend, and gets show-up rate, offer acceptance, hires per 100 applicants and cost per hire, compared with last month and their goals.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ffffff;--soft:#f6f7f9;--ink:#1d2433;--muted:#6b7385;--line:#e6e8ec;--accent:#2563a8;--good:#2e8a57;--bad:#c0453f;--warn:#b7791f}
@@ -73,13 +73,13 @@ textarea{font-size:17px;min-height:90px;resize:vertical}
 </style>
 </head>
 <body>
-<header><div class="wrap"><b><img src="https://import.cdn.thinkific.com/202379%2Fcustom_site_themes%2Fid%2FnhEqGG8VRSqEjC3IU9WE_cbf-new-logo-thinkific-header.png" alt="Cleaning Business Fundamentals" style="height:34px;width:auto;background:#1b2a5e;padding:4px 10px;border-radius:8px" onerror="this.remove()">Hiring Numbers</b><button class="lnk" id="home">⌂ Home</button></div></header>
+<header><div class="wrap"><b><img src="https://import.cdn.thinkific.com/202379%2Fcustom_site_themes%2Fid%2FnhEqGG8VRSqEjC3IU9WE_cbf-new-logo-thinkific-header.png" alt="Cleaning Business Fundamentals" style="height:34px;width:auto;background:#1b2a5e;padding:4px 10px;border-radius:8px" onerror="this.remove()">Hiring KPIs</b><button class="lnk" id="home">⌂ Home</button></div></header>
 <main class="wrap" id="app"></main>
 <div class="toast" id="toast"></div>
 
 <script>
 {
-const KPI_VERSION="1797600000";
+const KPI_VERSION="1797600002";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/KPI_VERSION="([^"]+)"/);if(m&&m[1]!==KPI_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
 
@@ -112,10 +112,18 @@ const KPIS=[
  {id:"offerRate",name:"Offer rate",unit:"%",calc:m=>pct(m.offers,m.showed),math:m=>`${n(m.offers)} offers from ${n(m.showed)} interviewed`,why:"Very low means screening is letting the wrong people through. Very high can mean you're settling."},
  {id:"acceptRate",name:"Offers accepted",unit:"%",calc:m=>pct(m.hired,m.offers),math:m=>`${n(m.hired)} of ${n(m.offers)} offers`,why:"Low? Check your pay, schedule and how fast you make the offer. Good people get other offers within days."},
  {id:"per100",name:"Hires per 100 applicants",unit:"",calc:m=>+m.applied?Math.round(m.hired/m.applied*100):null,math:m=>`${n(m.hired)} hired from ${n(m.applied)} applicants`,why:"Your whole funnel in one number. Use it to plan: need 2 hires at 10 per 100? You need about 20 applicants."},
- {id:"costApp",name:"Cost per applicant",unit:"$",calc:m=>money(m.spend,m.applied),math:m=>`$${n(m.spend)} ÷ ${n(m.applied)} applicants`,why:"",nogoal:true},
+ {id:"costApp",name:"Cost per applicant",unit:"$",calc:m=>money(m.spend,m.applied),math:m=>`$${n(m.spend)} ÷ ${n(m.applied)} applicants`,why:"",nogoal:true,lowIsGood:true},
  {id:"costHire",name:"Cost per hire",unit:"$",calc:m=>money(m.spend,m.hired),math:m=>`$${n(m.spend)} ÷ ${n(m.hired)} hired`,why:"Compare it with what one good cleaner brings in each month. It's almost always worth it.",lowIsGood:true}
 ];
 const FUNNEL=["applied","qualified","scheduled","showed","offers","hired"];
+// Sample company for demos. Made-up numbers, no real client or candidate data.
+const DEMO_NAME="Sparkle Clean Co.";
+const DEMO=[
+ {month:"2026-09",applied:"62",ko:"12",qualified:"45",scheduled:"20",showed:"11",noshow:"8",offers:"6",hired:"4",spend:"650",notes:""},
+ {month:"2026-10",applied:"58",ko:"10",qualified:"44",scheduled:"24",showed:"15",noshow:"6",offers:"8",hired:"6",spend:"640",notes:"Started reminder texts the day before and the morning of each interview."},
+ {month:"2026-11",applied:"49",ko:"8",qualified:"38",scheduled:"22",showed:"16",noshow:"4",offers:"9",hired:"7",spend:"600",notes:"Made offers the same day as the interview."}
+];
+let demo=new URLSearchParams(location.search).has("demo");
 
 const $=q=>document.querySelector(q);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -129,9 +137,9 @@ const mName=ym=>{if(!ym)return "";const [y,m]=ym.split("-");return MONTHS[+m-1]+
 const thisMonth=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 const blank=()=>({month:thisMonth(),applied:"",ko:"",qualified:"",scheduled:"",showed:"",noshow:"",offers:"",hired:"",spend:"",notes:""});
 
-function all(){try{return (JSON.parse(localStorage.getItem(KEY))||[]).sort((a,b)=>b.month.localeCompare(a.month))}catch{return[]}}
+function all(){if(demo)return DEMO.map(x=>({...x})).sort((a,b)=>b.month.localeCompare(a.month));try{return (JSON.parse(localStorage.getItem(KEY))||[]).sort((a,b)=>b.month.localeCompare(a.month))}catch{return[]}}
 function store(l){try{localStorage.setItem(KEY,JSON.stringify(l))}catch{}}
-function goals(){try{return Object.assign({},GOALS0,JSON.parse(localStorage.getItem(GKEY))||{})}catch{return{...GOALS0}}}
+function goals(){if(demo)return{...GOALS0};try{return Object.assign({},GOALS0,JSON.parse(localStorage.getItem(GKEY))||{})}catch{return{...GOALS0}}}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800)}
 
 let view="home",step=0,m=blank(),editing=false;
@@ -176,8 +184,8 @@ function renderResult(){
     const extra=k.noshow&&v!=null?` · No-show rate ${100-v}%`:"";
     return `<div class="kpi"><div class="top"><span class="name">${k.name}</span><span class="val">${fmt(k,v)}</span></div><div class="math">${v==null?"Needs more numbers":k.math(m)+extra}</div>${st||ch?`<div class="meta">${st}${ch}</div>`:""}${k.why&&v!=null?`<p>${k.why}</p>`:""}</div>`;
   }).join("");
-  const spendNote=!has(m.spend)||+m.spend===0?`<div class="note noprint">Add what you spent on job ads to see cost per applicant and cost per hire. <a href="#" id="addspend" style="color:var(--accent);font-weight:600">Add it now</a></div>`:"";
-  app.innerHTML=`<div class="printhead">Hiring Numbers · ${esc(mName(m.month))}</div>
+  const spendNote=demo?"":!has(m.spend)||+m.spend===0?`<div class="note noprint">Add what you spent on job ads to see cost per applicant and cost per hire. <a href="#" id="addspend" style="color:var(--accent);font-weight:600">Add it now</a></div>`:"";
+  app.innerHTML=`<div class="printhead">Hiring KPIs · ${demo?DEMO_NAME+" (sample) · ":""}${esc(mName(m.month))}</div>
   <div class="big"><div class="n">${n(m.hired)}</div><div class="of">${+m.hired===1?"hire":"hires"} in ${esc(mName(m.month))} from ${n(m.applied)} applicants</div></div>
   <h2>Your hiring funnel</h2>
   <div class="funnel">${FUNNEL.map(k=>`<div class="row"><span>${F[k].name}</span><div class="track"><i style="width:${(+m[k]||0)/max*100}%"></i></div><em>${n(m[k])}</em></div>`).join("")}</div>
@@ -185,17 +193,21 @@ function renderResult(){
   <h2>Your numbers</h2>
   ${kpis}${spendNote}
   ${m.notes?`<h2>Notes</h2><p style="white-space:pre-wrap;font-size:16px">${esc(m.notes)}</p>`:""}
-  <p class="hint" style="font-size:13px;margin-top:20px">Goals are starting points. Change them anytime under Goals on the Home screen.</p>
-  <div class="stack"><button class="btn main" id="save">${editing?"Save changes":"Save this month"}</button><button class="btn" id="print">Print or save as PDF</button><button class="btn" data-go="-${RESULT}">Change a number</button>${editing?`<button class="del" id="delm">Delete this month</button>`:""}</div>`;
+  ${demo?"":`<p class="hint" style="font-size:13px;margin-top:20px">Goals are starting points. Change them anytime under Goals on the Home screen.</p>`}
+  <div class="stack">${demo?`<button class="btn main" id="home2">Back to the example</button>`:`<button class="btn main" id="save">${editing?"Save changes":"Save this month"}</button>`}<button class="btn" id="print">Print or save as PDF</button>${demo?"":`<button class="btn" data-go="-${RESULT}">Change a number</button>`}${editing&&!demo?`<button class="del" id="delm">Delete this month</button>`:""}</div>`;
   const as=$("#addspend");if(as)as.onclick=e=>{e.preventDefault();step=STEPS.length-1;saveDraft();render()};
 }
 
 function renderHome(){
   const l=all(),app=$("#app");
-  app.innerHTML=`<h1 style="margin-top:34px">Hiring Numbers</h1><p class="hint">Once a month, count where your applicants went. In 5 minutes you'll know your show-up rate, how many applicants it takes to hire one person, and what each hire costs.</p>
-  <div class="stack" style="margin:0 0 10px">${hasDraft()?`<button class="btn main" id="cont">Continue ${esc(mName(m.month))}</button><button class="btn" id="new">Start a new month</button>`:`<button class="btn main" id="new">Add a month</button>`}</div>
+  const list=l.length?l.map((x,i)=>`<button class="card" data-open="${i}"><span><b>${esc(mName(x.month))}</b><small>${n(x.applied)} applied · ${n(x.showed)} showed up · ${n(x.hired)} hired</small></span><strong>${n(x.hired)} <small style="display:inline">hired</small></strong></button>`).join(""):`<div class="empty">No months saved yet.</div>`;
+  if(demo){app.innerHTML=`<div class="note" style="margin-top:28px"><b>Example: ${DEMO_NAME}.</b> Sample numbers for a made-up cleaning company, so you can see how it works. Nothing here is saved.</div>
+  <h1 style="margin-top:22px">Hiring KPIs</h1><p class="hint">Tap a month to see its KPIs, or compare all 3.</p>${list}
+  <div class="stack" style="margin-top:18px"><button class="btn main" id="cmp">Compare months side by side</button><button class="btn" id="exitdemo">Leave the example and use my numbers</button></div>`;return}
+  app.innerHTML=`<h1 style="margin-top:34px">Hiring KPIs</h1><p class="hint" style="margin-bottom:10px"><b style="color:var(--ink)">KPI = Key Performance Indicator.</b> The few numbers that tell you how your hiring is going.</p><p class="hint">Once a month, count where your applicants went. In 5 minutes you'll know your show-up rate, how many applicants it takes to hire one person, and what each hire costs.</p>
+  <div class="stack" style="margin:0 0 10px">${hasDraft()?`<button class="btn main" id="cont">Continue ${esc(mName(m.month))}</button><button class="btn" id="new">Start a new month</button>`:`<button class="btn main" id="new">Add a month</button>`}<button class="btn" id="trydemo">See an example first</button></div>
   <h2>Saved months</h2>
-  ${l.length?l.map((x,i)=>`<button class="card" data-open="${i}"><span><b>${esc(mName(x.month))}</b><small>${n(x.applied)} applied · ${n(x.showed)} showed up · ${n(x.hired)} hired</small></span><strong>${n(x.hired)} <small style="display:inline">hired</small></strong></button>`).join(""):`<div class="empty">No months saved yet.</div>`}
+  ${list}
   <div class="stack" style="margin-top:18px">${l.length>1?`<button class="btn" id="cmp">Compare months side by side</button>`:""}<button class="btn" id="gl">Goals</button><a class="btn" href="pdf/Hiring-KPIs-Guide.pdf" target="_blank" rel="noopener">Printable guide (PDF)</a><a class="btn" href="./">Interview Scorecard</a></div>
   <p class="hint" style="font-size:13px">Your numbers are saved on this device only.</p>`;
 }
@@ -211,7 +223,7 @@ function renderCompare(){
   const l=all().slice(0,6).reverse();
   const cols=l.map(x=>`<th>${MONTHS[+x.month.split("-")[1]-1].slice(0,3)} ${x.month.slice(2,4)}</th>`).join("");
   const row=(name,fn)=>`<tr><td>${name}</td>${l.map(x=>`<td>${fn(x)}</td>`).join("")}</tr>`;
-  $("#app").innerHTML=`<div class="printhead">Hiring Numbers · last ${l.length} months</div><div style="height:28px" class="noprint"></div><h1>Month by month</h1><p class="hint">Your last ${l.length} saved months, oldest on the left.</p>
+  $("#app").innerHTML=`<div class="printhead">Hiring KPIs · ${demo?DEMO_NAME+" (sample) · ":""}last ${l.length} months</div><div style="height:28px" class="noprint"></div><h1>Month by month</h1><p class="hint">Your last ${l.length} saved months, oldest on the left.</p>
   <div class="scroll"><table class="tbl"><thead><tr><th></th>${cols}</tr></thead><tbody>
   <tr class="sec"><td colspan="${l.length+1}">COUNTS</td></tr>
   ${Object.keys(F).filter(k=>k!=="spend").map(k=>row(F[k].name,x=>n(x[k]))).join("")}
@@ -233,7 +245,10 @@ document.addEventListener("click",e=>{
     step=Math.max(0,Math.min(RESULT,step+d));saveDraft();render();scrollTo(0,0);return}
   if(t.id==="new"){m=blank();step=0;editing=false;view="flow";saveDraft();render();return}
   if(t.id==="cont"){view="flow";render();return}
-  if(t.dataset.open!=null){m=Object.assign(blank(),all()[+t.dataset.open]);editing=true;step=RESULT;view="flow";saveDraft();render();scrollTo(0,0);return}
+  if(t.dataset.open!=null){m=Object.assign(blank(),all()[+t.dataset.open]);editing=true;step=RESULT;view="flow";if(!demo)saveDraft();render();scrollTo(0,0);return}
+  if(t.id==="trydemo"){demo=true;view="home";render();scrollTo(0,0);return}
+  if(t.id==="exitdemo"){demo=false;m=blank();step=0;editing=false;try{const d=JSON.parse(localStorage.getItem(DRAFT));if(d&&d.m){m=Object.assign(blank(),d.m);step=Math.min(d.step||0,RESULT);editing=!!d.editing}}catch{}if(new URLSearchParams(location.search).has("demo"))history.replaceState(null,"",location.pathname);view="home";render();scrollTo(0,0);return}
+  if(t.id==="home2"){view="home";render();scrollTo(0,0);return}
   if(t.id==="save"){const l=all().filter(x=>x.month!==m.month);l.push({...m});store(l);clearDraft();toast(mName(m.month)+" saved");view="home";render();scrollTo(0,0);return}
   if(t.id==="delm"){if(t.dataset.armed){store(all().filter(x=>x.month!==m.month));clearDraft();toast("Deleted");view="home";render()}else{t.dataset.armed="1";t.textContent="Tap again to delete"}return}
   if(t.id==="print"){window.print();return}
@@ -249,7 +264,7 @@ document.addEventListener("input",e=>{
   if(t.id==="notes"){m.notes=t.value;saveDraft()}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"&&view==="flow"){const ins=[...document.querySelectorAll("#app input")];const i=ins.indexOf(e.target);if(i>=0&&i<ins.length-1)ins[i+1].focus();else{const b=document.querySelector("[data-go='1']");if(b)b.click()}}});
-if(hasDraft()&&new URLSearchParams(location.search).has("v"))view="flow";
+if(!demo&&hasDraft()&&new URLSearchParams(location.search).has("v"))view="flow";
 render();
 }
 </script>
