@@ -66,6 +66,15 @@ textarea{font-size:17px;min-height:90px;resize:vertical}
 .empty{color:var(--muted);text-align:center;padding:30px 0}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.show{opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font:inherit;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;min-height:36px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chart{display:flex;align-items:flex-end;gap:10px;height:190px;padding:24px 0 0;border-bottom:1px solid var(--line)}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;max-width:90px;margin:0 auto}
+.chart .v{font-size:13px;font-weight:600;margin-bottom:4px;white-space:nowrap}
+.chart .b{width:70%;max-width:48px;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+.chart .col.hard .b{background:#7d9cc4}
+.xlab{display:flex;gap:10px}.xlab span{flex:1;max-width:90px;margin:0 auto;text-align:center;font-size:12px;color:var(--muted);padding-top:6px}
 .printhead{display:none}
 @media(max-width:480px){h1{font-size:26px}.big .n{font-size:68px}.funnel .row span{flex-basis:46%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -79,7 +88,7 @@ textarea{font-size:17px;min-height:90px;resize:vertical}
 
 <script>
 {
-const KPI_VERSION="1797600006";
+const KPI_VERSION="1797600007";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/KPI_VERSION="([^"]+)"/);if(m&&m[1]!==KPI_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
 
@@ -200,14 +209,29 @@ function renderResult(){
   const as=$("#addspend");if(as)as.onclick=e=>{e.preventDefault();step=STEPS.length-1;saveDraft();render()};
 }
 
+
+const CHARTS=[["hired","Hires"],["applied","Applicants"],["showRate","Show-up rate"],["per100","Hires per 100"],["costHire","Cost per hire"]];
+let chartBy="hired";
+function chartHTML(){
+  const l=all().slice(0,6).reverse();
+  const k=KPIS.find(x=>x.id===chartBy);
+  const vals=l.map(x=>k?k.calc(x):(has(x[chartBy])?+x[chartBy]:null));
+  const max=Math.max(1,...vals.map(v=>v||0));
+  const show=v=>v==null?"–":k?fmt(k,v):String(v);
+  return `<div class="chips noprint">${CHARTS.map(([id,t])=>`<button class="chip ${chartBy===id?"on":""}" data-chart="${id}">${t}</button>`).join("")}</div>
+  <div class="chart" role="img" aria-label="${esc(CHARTS.find(c=>c[0]===chartBy)[1])} by month">${l.map((x,i)=>{const mo=+x.month.split("-")[1];return `<div class="col${mo>=11?" hard":""}" title="${esc(mName(x.month))}: ${show(vals[i])}"><span class="v">${show(vals[i])}</span><div class="b" style="height:${(vals[i]||0)/max*100}%"></div></div>`}).join("")}</div>
+  <div class="xlab">${l.map(x=>`<span>${MONTHS[+x.month.split("-")[1]-1].slice(0,3)} ${x.month.slice(2,4)}</span>`).join("")}</div>
+  ${l.some(x=>+x.month.split("-")[1]>=11)?`<p class="hint" style="font-size:14px;margin:10px 0 0">Lighter bars are November and December, the toughest months for recruiting.</p>`:""}`;
+}
 function renderHome(){
   const l=all(),app=$("#app");
   const list=l.length?l.map((x,i)=>`<button class="card" data-open="${i}"><span><b>${esc(mName(x.month))}</b><small>${n(x.applied)} applied · ${n(x.showed)} showed up · ${n(x.hired)} hired</small></span><strong>${n(x.hired)} <small style="display:inline">hired</small></strong></button>`).join(""):`<div class="empty">No months saved yet.</div>`;
   if(demo){app.innerHTML=`<div class="note" style="margin-top:28px"><b>Example: ${DEMO_NAME}.</b> ${DEMO_NOTE} Nothing here is saved.</div>
-  <h1 style="margin-top:22px">Hiring KPIs</h1><p class="hint">Tap a month to see its KPIs, or compare all 3.</p>${list}
+  <h1 style="margin-top:22px">Hiring KPIs</h1><h2>Progress</h2><div id="chartbox">${chartHTML()}</div><h2>Months</h2><p class="hint">Tap a month to see its KPIs.</p>${list}
   <div class="stack" style="margin-top:18px"><button class="btn main" id="cmp">Compare months side by side</button><button class="btn" id="exitdemo">Leave the example and use my numbers</button></div>`;return}
   app.innerHTML=`<h1 style="margin-top:34px">Hiring KPIs</h1><p class="hint" style="margin-bottom:10px"><b style="color:var(--ink)">KPI = Key Performance Indicator.</b> The few numbers that tell you how your hiring is going.</p><p class="hint">Once a month, count where your applicants went. In 5 minutes you'll know your show-up rate, how many applicants it takes to hire one person, and what each hire costs.</p>
   <div class="stack" style="margin:0 0 10px">${hasDraft()?`<button class="btn main" id="cont">Continue ${esc(mName(m.month))}</button><button class="btn" id="new">Start a new month</button>`:`<button class="btn main" id="new">Add a month</button>`}<button class="btn" id="trydemo">See an example first</button></div>
+  ${l.length>1?`<h2>Progress</h2><div id="chartbox">${chartHTML()}</div>`:""}
   <h2>Saved months</h2>
   ${list}
   <div class="stack" style="margin-top:18px">${l.length>1?`<button class="btn" id="cmp">Compare months side by side</button>`:""}<button class="btn" id="gl">Goals</button><a class="btn" href="pdf/Hiring-KPIs-Guide.pdf" target="_blank" rel="noopener">Printable guide (PDF)</a><a class="btn" href="./">Interview Scorecard</a></div>
@@ -225,7 +249,7 @@ function renderCompare(){
   const l=all().slice(0,6).reverse();
   const cols=l.map(x=>`<th>${MONTHS[+x.month.split("-")[1]-1].slice(0,3)} ${x.month.slice(2,4)}</th>`).join("");
   const row=(name,fn)=>`<tr><td>${name}</td>${l.map(x=>`<td>${fn(x)}</td>`).join("")}</tr>`;
-  $("#app").innerHTML=`<div class="printhead">Hiring KPIs · ${demo?DEMO_NAME+" · ":""}last ${l.length} months</div><div style="height:28px" class="noprint"></div><h1>Month by month</h1><p class="hint">Your last ${l.length} saved months, oldest on the left.</p>
+  $("#app").innerHTML=`<div class="printhead">Hiring KPIs · ${demo?DEMO_NAME+" · ":""}last ${l.length} months</div><div style="height:28px" class="noprint"></div><h1>Month by month</h1><p class="hint">Your last ${l.length} saved months, oldest on the left.</p><div id="chartbox">${chartHTML()}</div><div style="height:18px"></div>
   <div class="scroll"><table class="tbl"><thead><tr><th></th>${cols}</tr></thead><tbody>
   <tr class="sec"><td colspan="${l.length+1}">COUNTS</td></tr>
   ${Object.keys(F).filter(k=>k!=="spend").map(k=>row(F[k].name,x=>n(x[k]))).join("")}
@@ -238,6 +262,7 @@ function renderCompare(){
 
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,[data-open]");if(!t)return;
+  if(t.dataset.chart){chartBy=t.dataset.chart;$("#chartbox").innerHTML=chartHTML();return}
   if(t.id==="home"){view="home";render();scrollTo(0,0);return}
   if(t.dataset.go){
     const d=+t.dataset.go;
