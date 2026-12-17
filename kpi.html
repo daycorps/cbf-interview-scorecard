@@ -88,7 +88,7 @@ textarea{font-size:17px;min-height:90px;resize:vertical}
 
 <script>
 {
-const KPI_VERSION="1797600010";
+const KPI_VERSION="1797600011";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/KPI_VERSION="([^"]+)"/);if(m&&m[1]!==KPI_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
 
@@ -125,14 +125,15 @@ const KPIS=[
  {id:"costHire",name:"Cost per hire",unit:"$",calc:m=>money(m.spend,m.hired),math:m=>`$${n(m.spend)} ÷ ${n(m.hired)} hired`,why:"",lowIsGood:true}
 ];
 const FUNNEL=["applied","qualified","scheduled","showed","offers","hired"];
-// Demo company. Rates and cost per hire are the real Sep-Nov 2026 averages of residential cleaning
-// companies using Chill ATS (from CATS), scaled to 150-180 applicants a month. No company or candidate data.
+// Demo company. Every rate is real CATS data across all client companies from Nov 18 to Dec 16, 2026
+// (after the "move your candidates" pop-up made stage tracking more accurate), scaled to 166-190 applicants.
+// Cost per hire = November ad spend / November hires ($249.62). No company or candidate data.
 const DEMO_NAME="Sample cleaning company";
-const DEMO_NOTE="Applicant, screening and show-up rates and cost per hire are real averages from about 50 residential cleaning companies using Chill ATS (September to November 2026). Offers are set to about 1 in 3 people interviewed, because offers are often not recorded in the system. No company or candidate names.";
+const DEMO_NOTE="Every rate here is real Chill ATS data across 67 companies, November 18 to December 16, 2026, shown at 166 to 190 applicants a month. Cost per hire is November's real average. No company or candidate names.";
 const DEMO=[
- {month:"2026-09",applied:"180",ko:"43",qualified:"122",scheduled:"73",showed:"24",noshow:"49",offers:"8",hired:"6",spend:"1928",notes:""},
- {month:"2026-10",applied:"168",ko:"41",qualified:"113",scheduled:"93",showed:"32",noshow:"61",offers:"11",hired:"8",spend:"1823",notes:""},
- {month:"2026-11",applied:"150",ko:"34",qualified:"92",scheduled:"88",showed:"31",noshow:"57",offers:"10",hired:"8",spend:"1979",notes:""}
+ {month:"2026-09",applied:"190",ko:"41",qualified:"91",scheduled:"77",showed:"28",noshow:"49",offers:"6",hired:"5",spend:"1248",notes:""},
+ {month:"2026-10",applied:"172",ko:"37",qualified:"82",scheduled:"70",showed:"25",noshow:"45",offers:"5",hired:"4",spend:"998",notes:""},
+ {month:"2026-11",applied:"166",ko:"36",qualified:"79",scheduled:"67",showed:"24",noshow:"43",offers:"5",hired:"4",spend:"998",notes:""}
 ];
 let demo=new URLSearchParams(location.search).has("demo");
 

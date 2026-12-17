@@ -97,10 +97,10 @@ ${C.map(r=>`<tr><td>${r[0]}</td>${'<td></td>'.repeat(months)}</tr>`).join('')}
 <tr><th colspan="${months+1}">KPIs</th></tr>
 ${K.map(r=>`<tr><td>${r[0]}</td>${'<td></td>'.repeat(months)}</tr>`).join('')}
 </table>
-<h2>Example: a sample cleaning company, November</h2>
-<p class="small muted" style="margin:0 0 6px">Applicant, screening and show-up rates and cost per hire are real averages from about 50 residential cleaning companies using Chill ATS (Sep to Nov 2026), shown at 150 applicants. Offers set to about 1 in 3 interviewed. No company or candidate names.</p>
-<table class="small"><tr><td>Applied 150 · Knocked out 34 · Qualified 92 · Scheduled 88 · Showed up 31 · No-shows 57 · Offers 10 · Hired 8 · Ads $1,979</td></tr>
-<tr><td>Qualified rate 61% · Show-up rate 35% · Offer rate 32% · Offers accepted 80% · Hires per 100 applicants 5 · Cost per applicant $13.19 · Cost per hire $247.38</td></tr></table>
+<h2>Example: a sample cleaning company, one month</h2>
+<p class="small muted" style="margin:0 0 6px">Every rate is real Chill ATS data across 67 companies, Nov 18 to Dec 16, 2026, shown at 166 applicants. Cost per hire is November's real average. No company or candidate names.</p>
+<table class="small"><tr><td>Applied 166 · Knocked out 36 · Qualified 79 · Scheduled 67 · Showed up 24 · No-shows 43 · Offers 5 · Hired 4 · Ads $998</td></tr>
+<tr><td>Qualified rate 48% · Show-up rate 36% · Offer rate 21% · Offers accepted 80% · Hires per 100 applicants 2 · Cost per applicant $6.01 · Cost per hire $249.50</td></tr></table>
 <p class="small muted" style="margin-top:14px">Online version (does the math and compares months for you): ${SITE}/kpi.html</p></div>`);
 
 (async()=>{
