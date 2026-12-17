@@ -70,13 +70,14 @@ ${CATS.map(c=>`<tr><td>${c.name}</td><td></td><td>× ${c.w}</td><td></td></tr>`)
 
 // ---------- Hiring KPIs guide ----------
 const K=[
-['Qualified rate','Qualified ÷ Applied','70%+','Low? Your ad may be pulling the wrong people. Put the must-haves (license, schedule, area) right in the ad.'],
-['Show-up rate','Showed up ÷ (Showed up + No-shows)','70%+','No-show rate is the rest (100% minus this). Low? Call or text within an hour of the application, book within 2 days, remind the day before and the morning of.'],
-['Offer rate','Offers ÷ Showed up','60%+','Very low: screening lets the wrong people through. Very high: you may be settling.'],
-['Offers accepted','Hired ÷ Offers','70%+','Low? Check pay, schedule and how fast you make the offer.'],
-['Hires per 100 applicants','Hired ÷ Applied × 100','10+','Your whole funnel in one number. Need 2 hires at 10 per 100? Plan on about 20 applicants.'],
-['Cost per applicant','Ad spend ÷ Applied','Track it','Watch the trend month to month.'],
-['Cost per hire','Ad spend ÷ Hired','Set your own','Compare with what one good cleaner brings in each month.']];
+['Qualified rate','Qualified ÷ Applied'],
+['Show-up rate','Showed up ÷ (Showed up + No-shows)'],
+['No-show rate','100% minus show-up rate'],
+['Offer rate','Offers ÷ Showed up'],
+['Offers accepted','Hired ÷ Offers'],
+['Hires per 100 applicants','Hired ÷ Applied × 100'],
+['Cost per applicant','Ad spend ÷ Applied'],
+['Cost per hire','Ad spend ÷ Hired']];
 const C=[['Applied','New people who applied this month.'],['Knocked out','Of those, how many failed a must-have (no ride, no phone, background check, too far away).'],['Qualified','Of those, how many passed screening and are worth an interview.'],['Interviews scheduled','Interviews booked this month, no matter when the person applied.'],['Showed up','Interviews this month where the person actually came.'],['No-shows','Interviews this month where the person didn\'t come and didn\'t cancel.'],['Job offers made','Offers made this month.'],['Hired','Offers accepted this month.'],['Spent on job ads','Indeed and any other job ads for the month.']];
 const months=6;
 const kp=html('Hiring KPIs (Key Performance Indicators)',`<style>body{font-size:10pt;line-height:1.32}h1{font-size:19pt}h2{margin:12px 0 5px}td,th{padding:4px 7px}.trk td{height:18px}</style>
@@ -86,8 +87,8 @@ ${brand('Hiring KPIs')}
 <h2>1. Count these 9 numbers each month</h2>
 <table class="small"><tr><th style="width:170px">Number</th><th>Who to count</th></tr>${C.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</table>
 <p class="small muted">Applied, Knocked out and Qualified count people who applied that month. Interviews, offers and hires count what happened that month, whenever the person applied. Interviews booked for later only go in Scheduled.</p>
-<h2>2. Work out your KPIs <span class="small muted" style="font-weight:400">· Starting goals are a place to begin. After 3 months, set your own.</span></h2>
-<table class="small"><tr><th style="width:150px">KPI</th><th style="width:170px">Math</th><th style="width:85px">Starting goal</th><th>If it's off</th></tr>${K.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table>
+<h2>2. Work out your KPIs <span class="small muted" style="font-weight:400">· Fill in your own goals.</span></h2>
+<table class="small"><tr><th style="width:190px">KPI</th><th>Math</th><th style="width:140px">Your goal</th></tr>${K.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td></td></tr>`).join('')}</table>
 <div class="trait">${brand('Hiring KPIs')}
 <h1>Monthly tracker</h1><p class="muted">Fill in one column per month. Compare across the row to see what's getting better.</p>
 <table class="trk"><tr><th style="width:190px"></th>${Array.from({length:months},()=>`<th>Month:<br>&nbsp;</th>`).join('')}</tr>

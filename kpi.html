@@ -79,7 +79,7 @@ textarea{font-size:17px;min-height:90px;resize:vertical}
 
 <script>
 {
-const KPI_VERSION="1797600004";
+const KPI_VERSION="1797600006";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/KPI_VERSION="([^"]+)"/);if(m&&m[1]!==KPI_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
 
@@ -105,15 +105,15 @@ const STEPS=[
 ];
 const RESULT=STEPS.length;
 // Starting goals. Members can change them on the Goals screen.
-const GOALS0={qualifiedRate:70,showRate:70,offerRate:60,acceptRate:70,per100:10,costHire:""};
+const GOALS0={qualifiedRate:"",showRate:"",offerRate:"",acceptRate:"",per100:"",costHire:""};
 const KPIS=[
- {id:"qualifiedRate",name:"Qualified rate",unit:"%",calc:m=>pct(m.qualified,m.applied),math:m=>`${n(m.qualified)} of ${n(m.applied)} applicants`,why:"Low? Your ad may be pulling the wrong people. Say the must-haves (license, schedule, area) right in the ad."},
- {id:"showRate",name:"Show-up rate",unit:"%",calc:m=>pct(m.showed,(+m.showed||0)+(+m.noshow||0)),math:m=>`${n(m.showed)} of ${(+m.showed||0)+(+m.noshow||0)} interviews that happened`,why:"Low? Call or text within an hour of the application, book within 2 days, and send a reminder the day before and the morning of.",noshow:true},
- {id:"offerRate",name:"Offer rate",unit:"%",calc:m=>pct(m.offers,m.showed),math:m=>`${n(m.offers)} offers from ${n(m.showed)} interviewed`,why:"Very low means screening is letting the wrong people through. Very high can mean you're settling."},
- {id:"acceptRate",name:"Offers accepted",unit:"%",calc:m=>pct(m.hired,m.offers),math:m=>`${n(m.hired)} of ${n(m.offers)} offers`,why:"Low? Check your pay, schedule and how fast you make the offer. Good people get other offers within days."},
- {id:"per100",name:"Hires per 100 applicants",unit:"",calc:m=>+m.applied?Math.round(m.hired/m.applied*100):null,math:m=>`${n(m.hired)} hired from ${n(m.applied)} applicants`,why:"Your whole funnel in one number. Use it to plan: need 2 hires at 10 per 100? You need about 20 applicants."},
+ {id:"qualifiedRate",name:"Qualified rate",unit:"%",calc:m=>pct(m.qualified,m.applied),math:m=>`${n(m.qualified)} of ${n(m.applied)} applicants`,why:""},
+ {id:"showRate",name:"Show-up rate",unit:"%",calc:m=>pct(m.showed,(+m.showed||0)+(+m.noshow||0)),math:m=>`${n(m.showed)} of ${(+m.showed||0)+(+m.noshow||0)} interviews that happened`,why:"",noshow:true},
+ {id:"offerRate",name:"Offer rate",unit:"%",calc:m=>pct(m.offers,m.showed),math:m=>`${n(m.offers)} offers from ${n(m.showed)} interviewed`,why:""},
+ {id:"acceptRate",name:"Offers accepted",unit:"%",calc:m=>pct(m.hired,m.offers),math:m=>`${n(m.hired)} of ${n(m.offers)} offers`,why:""},
+ {id:"per100",name:"Hires per 100 applicants",unit:"",calc:m=>+m.applied?Math.round(m.hired/m.applied*100):null,math:m=>`${n(m.hired)} hired from ${n(m.applied)} applicants`,why:""},
  {id:"costApp",name:"Cost per applicant",unit:"$",calc:m=>money(m.spend,m.applied),math:m=>`$${n(m.spend)} ÷ ${n(m.applied)} applicants`,why:"",nogoal:true,lowIsGood:true},
- {id:"costHire",name:"Cost per hire",unit:"$",calc:m=>money(m.spend,m.hired),math:m=>`$${n(m.spend)} ÷ ${n(m.hired)} hired`,why:"Compare it with what one good cleaner brings in each month. It's almost always worth it.",lowIsGood:true}
+ {id:"costHire",name:"Cost per hire",unit:"$",calc:m=>money(m.spend,m.hired),math:m=>`$${n(m.spend)} ÷ ${n(m.hired)} hired`,why:"",lowIsGood:true}
 ];
 const FUNNEL=["applied","qualified","scheduled","showed","offers","hired"];
 // Demo company. Rates and cost per hire are the real Sep-Nov 2026 averages of residential cleaning
@@ -195,7 +195,7 @@ function renderResult(){
   <h2>Your numbers</h2>
   ${kpis}${spendNote}
   ${m.notes?`<h2>Notes</h2><p style="white-space:pre-wrap;font-size:16px">${esc(m.notes)}</p>`:""}
-  ${demo?"":`<p class="hint" style="font-size:13px;margin-top:20px">Goals are starting points. Change them anytime under Goals on the Home screen.</p>`}
+  ${demo?"":`<p class="hint" style="font-size:13px;margin-top:20px">Want "At goal" or "Below goal" on each number? Set your own goals under Goals on the Home screen.</p>`}
   <div class="stack">${demo?`<button class="btn main" id="home2">Back to the example</button>`:`<button class="btn main" id="save">${editing?"Save changes":"Save this month"}</button>`}<button class="btn" id="print">Print or save as PDF</button>${demo?"":`<button class="btn" data-go="-${RESULT}">Change a number</button>`}${editing&&!demo?`<button class="del" id="delm">Delete this month</button>`:""}</div>`;
   const as=$("#addspend");if(as)as.onclick=e=>{e.preventDefault();step=STEPS.length-1;saveDraft();render()};
 }
@@ -216,9 +216,9 @@ function renderHome(){
 
 function renderGoals(){
   const g=goals();
-  $("#app").innerHTML=`<div style="height:28px"></div><h1>Goals</h1><p class="hint">These show as "At goal" or "Below goal" on each month. Start with these and adjust once you have 3 months of your own numbers.</p>
-  ${KPIS.filter(k=>!k.nogoal).map(k=>`<label for="g-${k.id}">${k.name}${k.unit==="%"?" (%)":""}</label><span class="sub">${k.lowIsGood?"At or under this amount. Leave blank for no goal.":"At or above this."}</span>${k.unit==="$"?`<div class="money"><span>$</span><input id="g-${k.id}" data-g="${k.id}" type="number" min="0" inputmode="decimal" value="${esc(g[k.id])}"></div>`:`<input id="g-${k.id}" data-g="${k.id}" type="number" min="0" inputmode="numeric" value="${esc(g[k.id])}">`}`).join("")}
-  <div class="stack"><button class="btn main" id="savegoals">Save goals</button><button class="btn" id="resetgoals">Back to starting goals</button></div>`;
+  $("#app").innerHTML=`<div style="height:28px"></div><h1>Goals</h1><p class="hint">Set your own goals. Each month then shows "At goal" or "Below goal" next to the number. Leave a box blank for no goal.</p>
+  ${KPIS.filter(k=>!k.nogoal).map(k=>`<label for="g-${k.id}">${k.name}${k.unit==="%"?" (%)":""}</label><span class="sub">${k.lowIsGood?"At or under this amount.":"At or above this."}</span>${k.unit==="$"?`<div class="money"><span>$</span><input id="g-${k.id}" data-g="${k.id}" type="number" min="0" inputmode="decimal" value="${esc(g[k.id])}"></div>`:`<input id="g-${k.id}" data-g="${k.id}" type="number" min="0" inputmode="numeric" value="${esc(g[k.id])}">`}`).join("")}
+  <div class="stack"><button class="btn main" id="savegoals">Save goals</button><button class="btn" id="resetgoals">Clear all goals</button></div>`;
 }
 
 function renderCompare(){
@@ -257,7 +257,7 @@ document.addEventListener("click",e=>{
   if(t.id==="gl"){view="goals";render();scrollTo(0,0);return}
   if(t.id==="cmp"){view="compare";render();scrollTo(0,0);return}
   if(t.id==="savegoals"){const g={};document.querySelectorAll("[data-g]").forEach(i=>g[i.dataset.g]=i.value);try{localStorage.setItem(GKEY,JSON.stringify(g))}catch{}toast("Goals saved");view="home";render();return}
-  if(t.id==="resetgoals"){try{localStorage.removeItem(GKEY)}catch{}toast("Starting goals restored");render();return}
+  if(t.id==="resetgoals"){try{localStorage.removeItem(GKEY)}catch{}toast("Goals cleared");render();return}
 });
 document.addEventListener("input",e=>{
   const t=e.target;
