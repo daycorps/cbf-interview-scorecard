@@ -71,14 +71,14 @@ ${CATS.map(c=>`<tr><td>${c.name}</td><td></td><td>× ${c.w}</td><td></td></tr>`)
 // ---------- Hiring KPIs guide ----------
 const K=[
 ['Qualified rate','Qualified ÷ Applied'],
-['Show-up rate','Showed up ÷ (Showed up + No-shows)'],
+['Show-up rate','Showed up ÷ Interviews scheduled'],
 ['No-show rate','100% minus show-up rate'],
 ['Offer rate','Offers ÷ Showed up'],
 ['Offers accepted','Hired ÷ Offers'],
 ['Hires per 100 applicants','Hired ÷ Applied × 100'],
 ['Cost per applicant','Ad spend ÷ Applied'],
 ['Cost per hire','Ad spend ÷ Hired']];
-const C=[['Applied','New people who applied this month.'],['Knocked out','Of those, how many failed a must-have (no ride, no phone, background check, too far away).'],['Qualified','Of those, how many passed screening and are worth an interview.'],['Interviews scheduled','Interviews booked this month, no matter when the person applied.'],['Showed up','Interviews this month where the person actually came.'],['No-shows','Interviews this month where the person didn\'t come and didn\'t cancel.'],['Job offers made','Offers made this month.'],['Hired','Offers accepted this month.'],['Spent on job ads','Indeed and any other job ads for the month.']];
+const C=[['Applied','New people who applied this month.'],['Knocked out','Of those, how many failed a must-have (no ride, no phone, background check, too far away).'],['Qualified','Of those, how many passed screening and are worth an interview.'],['Interviews scheduled','Interviews that were on the calendar this month, no matter when the person applied.'],['Showed up','Interviews this month where the person actually came.'],['No-shows','Interviews scheduled minus showed up.'],['Job offers made','Offers made this month.'],['Hired','Offers accepted this month.'],['Spent on job ads','Indeed and any other job ads for the month.']];
 const months=6;
 const kp=html('Hiring KPIs (Key Performance Indicators)',`<style>body{font-size:10pt;line-height:1.32}h1{font-size:19pt}h2{margin:12px 0 5px}td,th{padding:4px 7px}.trk td{height:18px}</style>
 ${brand('Hiring KPIs')}
@@ -86,7 +86,7 @@ ${brand('Hiring KPIs')}
 <p style="margin:0 0 6px"><b>KPI = Key Performance Indicator:</b> the few numbers that tell you how your hiring is going. <span class="muted">Count these once a month. Five minutes tells you your show-up rate, how many applicants it takes to make one hire, and what each hire costs.</span></p>
 <h2>1. Count these 9 numbers each month</h2>
 <table class="small"><tr><th style="width:170px">Number</th><th>Who to count</th></tr>${C.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</table>
-<p class="small muted">Applied, Knocked out and Qualified count people who applied that month. Interviews, offers and hires count what happened that month, whenever the person applied. Interviews booked for later only go in Scheduled.</p>
+<p class="small muted">Applied, Knocked out and Qualified count people who applied that month. Interviews, offers and hires count what happened that month, whenever the person applied.</p>
 <h2>2. Work out your KPIs <span class="small muted" style="font-weight:400">· Fill in your own goals.</span></h2>
 <table class="small"><tr><th style="width:190px">KPI</th><th>Math</th><th style="width:140px">Your goal</th></tr>${K.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td></td></tr>`).join('')}</table>
 <div class="trait">${brand('Hiring KPIs')}
@@ -99,7 +99,7 @@ ${K.map(r=>`<tr><td>${r[0]}</td>${'<td></td>'.repeat(months)}</tr>`).join('')}
 </table>
 <h2>Example: a sample cleaning company, November</h2>
 <p class="small muted" style="margin:0 0 6px">Rates and cost per hire are real averages from about 50 residential cleaning companies using Chill ATS (Sep to Nov 2026), shown at 150 applicants. No company or candidate names.</p>
-<table class="small"><tr><td>Applied 150 · Knocked out 34 · Qualified 92 · Scheduled 93 · Showed up 31 · No-shows 57 · Offers 6 · Hired 5 · Ads $1,237</td></tr>
+<table class="small"><tr><td>Applied 150 · Knocked out 34 · Qualified 92 · Scheduled 88 · Showed up 31 · No-shows 57 · Offers 6 · Hired 5 · Ads $1,237</td></tr>
 <tr><td>Qualified rate 61% · Show-up rate 35% · Offer rate 19% · Offers accepted 83% · Hires per 100 applicants 3 · Cost per applicant $8.25 · Cost per hire $247.40</td></tr></table>
 <p class="small muted" style="margin-top:14px">Online version (does the math and compares months for you): ${SITE}/kpi.html</p></div>`);
 

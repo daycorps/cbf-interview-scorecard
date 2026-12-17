@@ -88,7 +88,7 @@ textarea{font-size:17px;min-height:90px;resize:vertical}
 
 <script>
 {
-const KPI_VERSION="1797600008";
+const KPI_VERSION="1797600009";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/KPI_VERSION="([^"]+)"/);if(m&&m[1]!==KPI_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
 
@@ -98,9 +98,9 @@ const F={
  applied:{name:"Applied",when:"New people who applied this month."},
  ko:{name:"Knocked out",when:"Of those, how many failed a must-have (no ride, no phone, won't pass a background check, too far away...)."},
  qualified:{name:"Qualified",when:"Of those, how many passed your screening and are worth an interview."},
- scheduled:{name:"Interviews scheduled",when:"Interviews booked this month, no matter when the person applied."},
+ scheduled:{name:"Interviews scheduled",when:"Interviews that were on the calendar this month, no matter when the person applied."},
  showed:{name:"Showed up",when:"Interviews this month where the person actually came."},
- noshow:{name:"No-shows",when:"Interviews this month where the person didn't come and didn't cancel."},
+ noshow:{name:"No-shows",when:"Filled in for you: interviews scheduled minus showed up."},
  offers:{name:"Job offers made",when:"Offers you made this month."},
  hired:{name:"Hired",when:"Offers accepted this month."},
  spend:{name:"Spent on job ads",when:"Indeed and any other job ads for this month. Leave blank if you don't know yet."}
@@ -108,7 +108,7 @@ const F={
 const STEPS=[
  {t:"Which month?",h:"Pick the month you're counting. One month at a time works best.",f:[]},
  {t:"Applicants",h:"Count the people who applied this month.",f:["applied","ko","qualified"]},
- {t:"Interviews",h:"Count interviews that were on the calendar this month.",f:["scheduled","showed","noshow"],tip:"Interviews booked for later this month that haven't happened yet only go in Scheduled."},
+ {t:"Interviews",h:"Count interviews that were on the calendar this month.",f:["scheduled","showed","noshow"]},
  {t:"Offers and hires",h:"Count what happened this month.",f:["offers","hired"]},
  {t:"What did you spend?",h:"This gives you cost per applicant and cost per hire.",f:["spend"]}
 ];
@@ -130,9 +130,9 @@ const FUNNEL=["applied","qualified","scheduled","showed","offers","hired"];
 const DEMO_NAME="Sample cleaning company";
 const DEMO_NOTE="Its rates and cost per hire are real averages from about 50 residential cleaning companies using Chill ATS (September to November 2026), shown at 150 to 180 applicants a month. No company or candidate names.";
 const DEMO=[
- {month:"2026-09",applied:"180",ko:"43",qualified:"122",scheduled:"106",showed:"24",noshow:"49",offers:"5",hired:"4",spend:"1285",notes:""},
- {month:"2026-10",applied:"168",ko:"41",qualified:"113",scheduled:"104",showed:"32",noshow:"61",offers:"7",hired:"6",spend:"1368",notes:""},
- {month:"2026-11",applied:"150",ko:"34",qualified:"92",scheduled:"93",showed:"31",noshow:"57",offers:"6",hired:"5",spend:"1237",notes:""}
+ {month:"2026-09",applied:"180",ko:"43",qualified:"122",scheduled:"73",showed:"24",noshow:"49",offers:"5",hired:"4",spend:"1285",notes:""},
+ {month:"2026-10",applied:"168",ko:"41",qualified:"113",scheduled:"93",showed:"32",noshow:"61",offers:"7",hired:"6",spend:"1368",notes:""},
+ {month:"2026-11",applied:"150",ko:"34",qualified:"92",scheduled:"88",showed:"31",noshow:"57",offers:"6",hired:"5",spend:"1237",notes:""}
 ];
 let demo=new URLSearchParams(location.search).has("demo");
 
@@ -178,6 +178,7 @@ function prevOf(month){return all().find(x=>x.month<month)}
 
 function field(k){
   const f=F[k],v=m[k];
+  if(k==="noshow")return `<label for="f-noshow">${f.name}</label><span class="sub">${f.when}</span><input id="f-noshow" type="number" value="${esc(v)}" placeholder="0" readonly tabindex="-1" style="color:var(--muted)">`;
   const inp=`<input id="f-${k}" data-k="${k}" type="number" inputmode="${k==="spend"?"decimal":"numeric"}" min="0" step="${k==="spend"?"0.01":"1"}" value="${esc(v)}" placeholder="${k==="spend"?"0.00":"0"}">`;
   return `<label for="f-${k}">${f.name}</label><span class="sub">${f.when}</span>${k==="spend"?`<div class="money"><span>$</span>${inp}</div>`:inp}`;
 }
@@ -311,7 +312,13 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(t.dataset.k){m[t.dataset.k]=t.value===""?"":String(Math.max(0,+t.value));saveDraft()}
+  if(t.dataset.k){m[t.dataset.k]=t.value===""?"":String(Math.max(0,+t.value));
+    if(t.dataset.k==="scheduled"||t.dataset.k==="showed"){
+      m.noshow=has(m.scheduled)||has(m.showed)?String(Math.max(0,(+m.scheduled||0)-(+m.showed||0))):"";
+      const ns=$("#f-noshow");if(ns)ns.value=m.noshow;
+      if(+m.showed>+m.scheduled&&has(m.scheduled))toast("Showed up can't be more than scheduled");
+    }
+    saveDraft()}
   if(t.id==="month"){m.month=t.value;saveDraft()}
   if(t.id==="notes"){m.notes=t.value;saveDraft()}
 });
