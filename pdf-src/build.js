@@ -48,7 +48,7 @@ ${CATS.map(c=>`<div class="trait">${brand('Interview Scorecard')}
 <h1>${c.name} <span class="muted" style="font-size:12pt;font-weight:400">· ${c.w*5} of 100 points</span></h1>
 <p style="margin:0 0 4px"><b>Listen for:</b> ${c.listen}</p>${c.note?`<p class="small muted" style="margin:0">${c.note}</p>`:''}
 <h2>Ask</h2><ol>${c.qs.map(q=>`<li>${q}</li>`).join('')}</ol>
-${c.id==='att'?cvPdf:''}<h2>Notes</h2><div class="notes">${'<div class="line"></div>'.repeat(c.id==='att'?3:10)}</div>
+${c.id==='att'?cvPdf:''}<h2>Notes</h2><div class="notes">${'<div class="line"></div>'.repeat(c.id==='att'?2:10)}</div>
 <div class="guide"><b>HOW TO SCORE</b>${[0,1,2].map(i=>`<div><b>${[1,3,5][i]}:</b> ${c.ex[i]}</div>`).join('')}<div class="muted">In between? Use 2 or 4. Has most of the 5 example but is missing one part? Give a 4.</div>${c.cap?`<div><b>Limit:</b> ${c.cap}</div>`:''}</div>
 <div class="flags"><b>Red flags. If you heard one, score 1:</b> ${c.flags.join(' · ')}</div>
 <div class="scale">${[1,2,3,4,5].map(n=>`<div>${n}<small>${['','Poor','Weak','OK','Good','Great'][n]}</small></div>`).join('')}</div>
