@@ -82,7 +82,7 @@ const K=[
 ['90-day retention','Still here after 90 days ÷ Hired 3 months ago']];
 const C=[['Applied','New people who applied this month.'],['Knocked out','Of those, how many failed a must-have (no ride, no phone, background check, too far away).'],['Qualified','Of those, how many passed screening and are worth an interview.'],['Interviews scheduled','Interviews that were on the calendar this month, no matter when the person applied.'],['Showed up','Interviews this month where the person actually came.'],['No-shows','Interviews scheduled minus showed up.'],['Job offers made','Offers made this month.'],['Hired','Offers accepted this month.'],['Spent on job ads','Indeed and any other job ads for the month.'],['Still here after 90 days','Of the people hired 3 months ago, how many still work for you.']];
 const months=6;
-const kp=html('Hiring KPIs (Key Performance Indicators)',`<style>body{font-size:9.5pt;line-height:1.3}h2{margin:10px 0 4px}td,th{padding:3px 7px}th{font-size:9.5pt}.small{font-size:9pt}.trk td{height:17px}.line{height:20px}</style>
+const kp=html('Hiring KPIs (Key Performance Indicators)',`<style>body{font-size:9.5pt;line-height:1.3}h2{margin:10px 0 4px}td,th{padding:3px 7px}th{font-size:9.5pt}.small{font-size:9pt}.trk td,.trk th{padding:1px 7px;height:15px}.line{height:20px}</style>
 ${brand('Hiring KPIs Worksheet')}
 <p class="ins"><b>Instructions</b>KPI = Key Performance Indicator: the few numbers that tell you how your hiring is going. Count these once a month. Fill in your current baseline (last month) and your goal for each KPI, then name your biggest bottleneck.</p>
 <h2>1. Count these ${C.length} numbers each month</h2>
@@ -105,7 +105,14 @@ ${K.map(r=>`<tr><td>${r[0]}</td>${'<td></td>'.repeat(months)}</tr>`).join('')}
 <p class="small muted" style="margin:0 0 6px">Every rate is real Chill ATS data across 67 companies, Nov 18 to Dec 16, 2026, shown at 166 applicants. Cost per hire is November's real average. No company or candidate names.</p>
 <table class="small"><tr><td>Applied 166 · Knocked out 36 · Qualified 79 · Scheduled 67 · Showed up 24 · No-shows 43 · Offers 5 · Hired 4 · Ads $998</td></tr>
 <tr><td>Qualified rate 48% · Show-up rate 36% · Offer rate 21% · Offers accepted 80% · Hires per 100 applicants 2 · Cost per applicant $6.01 · Cost per hire $249.50</td></tr></table>
-<p class="small muted" style="margin-top:14px">Online version (does the math and compares months for you): ${SITE}/kpi.html</p></div>`);
+<h2>What each hire is worth</h2>
+<p class="small" style="margin:0 0 6px">Estimate: one cleaner working 30 to 35 hours a week brings in about <b>$90,000 a year</b> in revenue, if they stay the full year. What-if math for the sample company above, at the same rates:</p>
+<table class="small"><tr><th style="width:190px">What if</th><th>Hires</th><th style="width:130px">Revenue a year</th></tr>
+<tr><td>As is</td><td>4 hires × $90,000</td><td>about $360,000</td></tr>
+<tr><td>12 more no-shows come in</td><td>36 show up instead of 24, so about 6 hires (2 more)</td><td>about $180,000 more</td></tr>
+<tr><td>5 more offers to people who showed up</td><td>80% accept, so 4 more hires. Being less picky can also raise turnover, which puts stress on your people and processes. Watch your 90-day retention.</td><td>about $360,000 more</td></tr>
+<tr><td><b>Your what-if</b></td><td>Extra hires ______ × $90,000</td><td>= $__________</td></tr></table>
+<p class="small muted" style="margin-top:10px">Online version (does the math and compares months for you): ${SITE}/kpi.html</p></div>`);
 
 (async()=>{
   const b=await chromium.launch();const p=await b.newPage();
