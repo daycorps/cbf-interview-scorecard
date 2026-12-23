@@ -6,14 +6,6 @@ const root=path.join(__dirname,'..');
 const src=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const grab=name=>{const m=src.match(new RegExp('const '+name+'=([\\s\\S]*?\\]);\\n'));return Function('return '+m[1])()};
 const KO=grab('KO'),CATS=grab('CATS');
-// PDF-only wording (Dec 23, Shawn): unusual situations are asked as "Let's say..." so nobody loses points for never facing them.
-const A=CATS.find(c=>c.name==='Attitude'),Q=CATS.find(c=>c.name==='Quality');
-A.qs[2]="Let's say a coworker or client rubs you the wrong way. How would you respond?";
-A.qs[4]="Let's say you disagree with how your boss wants something done. How would you handle it?";
-A.ex[0]=A.ex[0].replace('in every story','in every answer');
-A.ex[2]=A.ex[2].replace('Calm and kind in conflict stories, and fixed it directly.','Calm and kind about conflict, and would talk to the person directly.');
-Q.qs[2]="Let's say you notice something a coworker missed on a job. What would you do?";
-Q.ex[2]=Q.ex[2].replace('Specific detail they caught and acted on.','Would fix or speak up about what a coworker missed.');
 const SITE='daycorps.github.io/cbf-interview-scorecard';
 
 const css=`*{box-sizing:border-box}body{margin:0;font:10.5pt/1.4 Arial,Helvetica,sans-serif;color:#000}
