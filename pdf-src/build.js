@@ -28,7 +28,7 @@ th{background:#e8ecef;font-size:10pt}
 .notes .line{height:24px}
 ol{margin:4px 0;padding-left:20px}ol li{margin:3px 0}
 .big td{font-size:11pt;padding:6px 8px}`;
-const brand=t=>`<div class="brand">CBF PRO GROUP | ${t.toUpperCase()}</div>`;
+const brand=t=>`<div class="brand">CBF PRO GROUP | ${t.toUpperCase().replace('KPIS','KPIs')}</div>`;
 const html=(title,body)=>`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>${css}</style></head><body>${body}</body></html>`;
 
 // ---------- Interview scorecard ----------
@@ -84,7 +84,7 @@ const C=[['Applied','New people who applied this month.'],['Knocked out','Of tho
 const months=6;
 const kp=html('Hiring KPIs (Key Performance Indicators)',`<style>body{font-size:9.5pt;line-height:1.3}h2{margin:10px 0 4px}td,th{padding:3px 7px}th{font-size:9.5pt}.small{font-size:9pt}.trk td,.trk th{padding:1px 7px;height:15px}.line{height:20px}</style>
 ${brand('Hiring KPIs Worksheet')}
-<p class="ins"><b>Instructions</b>KPI = Key Performance Indicator: the few numbers that tell you how your hiring is going. Count these once a month. Fill in your current baseline (last month) and your goal for each KPI, then name your biggest bottleneck.</p>
+<p class="ins"><b>Instructions</b><b style="display:inline">KPIs = Key Performance Indicators:</b> the few numbers that tell you how your hiring is going. Count these once a month. Fill in your current baseline (last month) and your goal for each KPI, then name your biggest bottleneck.</p>
 <h2>1. Count these ${C.length} numbers each month</h2>
 <table class="small"><tr><th style="width:170px">Number</th><th>Who to count</th></tr>${C.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</table>
 <p class="small muted">Applied, Knocked out and Qualified count people who applied that month. Interviews, offers and hires count what happened that month, whenever the person applied.</p>
