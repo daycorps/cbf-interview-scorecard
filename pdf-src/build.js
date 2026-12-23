@@ -36,7 +36,7 @@ const cvPdf=`<h2>Your core values · nothing matters more</h2><p class="small" s
 <table class="small">${[1,2,3].map(i=>`<tr><td style="width:24px">${i}.</td><td></td><td style="width:210px;white-space:nowrap"><span class="box"></span>Yes <span class="box"></span>Not sure <span class="box"></span>No</td></tr>`).join('')}</table>`;
 const sc=html('Cleaning Tech Interview Scorecard',`
 ${brand('Interview Scorecard')}
-<p class="ins"><b>Instructions</b>Use this for every cleaning tech interview. Ask the questions on each trait page and take notes. Start with Core Values, the most important page. Score all 3 traits at the end, after reading your notes. Then check the candidate against your Ideal Employee Avatar. This is a sample built from the CBF modules. Change the questions to fit your company.</p>
+<p class="ins"><b>Instructions</b>Use this for every cleaning tech interview. Ask the questions on each trait page and take notes. Start with Core Values, the most important page. Score all 3 traits at the end, after reading your notes. Then check the candidate against your Ideal Employee Avatar. This is a sample. Many of the questions come from the Cleaning Tech Interview Worksheet in the CBF Resource Library. Change the questions to fit your company.</p>
 <div class="grid2">${['Candidate name','Date','Interviewer','Position','Phone or email','Pay discussed'].map(f=>`<div class="field"><span>${f}</span><i></i></div>`).join('')}</div>
 <h2>Must-haves</h2><p class="small muted" style="margin:0 0 6px">Any "No" means stop here. The candidate doesn't move forward.</p>
 <table>${KO.map(k=>`<tr><td>${k}</td><td style="width:150px;white-space:nowrap">Yes<span class="box"></span> No<span class="box"></span></td></tr>`).join('')}</table>
