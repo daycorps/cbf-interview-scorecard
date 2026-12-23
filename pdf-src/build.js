@@ -110,7 +110,7 @@ ${K.map(r=>`<tr><td>${r[0]}</td>${'<td></td>'.repeat(months)}</tr>`).join('')}
 <table class="small"><tr><th style="width:190px">What if</th><th>Hires</th><th style="width:130px">Revenue a year</th></tr>
 <tr><td>As is</td><td>4 hires × $90,000</td><td>about $360,000</td></tr>
 <tr><td>12 more no-shows come in</td><td>36 show up instead of 24, so about 6 hires (2 more)</td><td>about $180,000 more</td></tr>
-<tr><td>5 more offers to people who showed up</td><td>80% accept, so 4 more hires. Being less picky can also raise turnover, which puts stress on your people and processes. Watch your 90-day retention.</td><td>about $360,000 more</td></tr>
+<tr><td>5 more offers to people who showed up</td><td>80% accept, so 4 more hires. Being less picky can also raise turnover, which puts stress on your people and processes. <b>Track your employee retention.</b></td><td>about $360,000 more</td></tr>
 <tr><td><b>Your what-if</b></td><td>Extra hires ______ × $90,000</td><td>= $__________</td></tr></table>
 <p class="small muted" style="margin-top:10px">Online version (does the math and compares months for you): ${SITE}/kpi.html</p></div>`);
 
