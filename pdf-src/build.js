@@ -6,6 +6,14 @@ const root=path.join(__dirname,'..');
 const src=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const grab=name=>{const m=src.match(new RegExp('const '+name+'=([\\s\\S]*?\\]);\\n'));return Function('return '+m[1])()};
 const KO=grab('KO'),CATS=grab('CATS');
+// PDF-only wording (Dec 23, Shawn): unusual situations are asked as "Let's say..." so nobody loses points for never facing them.
+const A=CATS.find(c=>c.name==='Attitude'),Q=CATS.find(c=>c.name==='Quality');
+A.qs[2]="Let's say a coworker or client rubs you the wrong way. How would you respond?";
+A.qs[4]="Let's say you disagree with how your boss wants something done. How would you handle it?";
+A.ex[0]=A.ex[0].replace('in every story','in every answer');
+A.ex[2]=A.ex[2].replace('Calm and kind in conflict stories, and fixed it directly.','Calm and kind about conflict, and would talk to the person directly.');
+Q.qs[2]="Let's say you notice something a coworker missed on a job. What would you do?";
+Q.ex[2]=Q.ex[2].replace('Specific detail they caught and acted on.','Would fix or speak up about what a coworker missed.');
 const SITE='daycorps.github.io/cbf-interview-scorecard';
 
 const css=`*{box-sizing:border-box}body{margin:0;font:10.5pt/1.4 Arial,Helvetica,sans-serif;color:#000}
@@ -40,18 +48,18 @@ ${brand('Interview Scorecard')}
 <table>${KO.map(k=>`<tr><td>${k}</td><td style="width:150px;white-space:nowrap">Yes<span class="box"></span> No<span class="box"></span></td></tr>`).join('')}</table>
 <h2>How to score</h2>
 <div class="tip"><b>CBF's 3 traits: Reliability, Attitude, Quality.</b><br><b>Simple rule: a true story beats a promise.</b> Anyone can say "I'm a hard worker." Score higher when they tell you what they actually did.<br>
-Example, "Are you reliable?"<br><b>1 (weak):</b> "I'm always on time."<br><b>3 (okay):</b> "I worked at a warehouse about a year and was rarely late."<br><b>5 (strong):</b> "I was at ABC Cleaning 5 years and missed 2 days. My boss Tom will tell you."</div>
+Example, "Are you reliable?"<br><b>1 (weak):</b> "I'm always on time."<br><b>3 (okay):</b> "I worked at a warehouse about a year and was rarely late."<br><b>5 (strong):</b> "I was at ABC Cleaning 5 years and missed 2 days. My boss Tom will tell you."<br><b>"Let's say..." questions:</b> score the answer on how clear and specific it is. Then ask "Has anything like that ever happened to you?" A real story is a bonus. Never take points off for "That hasn't happened to me."</div>
 <table class="small"><tr><th>Score</th><th>Means</th></tr>${[[1,'Poor','Red flag or a clear mismatch.'],[2,'Weak','Vague or worrying answers.'],[3,'OK','Meets the bar. Nothing stands out.'],[4,'Good','Solid, believable answers with small gaps.'],[5,'Great','Specific examples. Exactly who you want.']].map(r=>`<tr><td style="width:90px"><b>${r[0]}</b> ${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
 <div class="trait">${brand('Interview Scorecard')}
 <h1>Core values · nothing matters more</h1>
 <p class="ins"><b>Instructions</b>A candidate who doesn't share your core values is the wrong hire, no matter how they score on the next pages. This is not scored. It's a match or it isn't. A "No" on any value means don't hire.</p>
-<p style="margin:0 0 4px"><b>Step 1. Ask for a story.</b> Never name the value. "Are you honest?" gets a yes from everyone. "Tell me about a time you had to give your boss bad news" shows you how they act. Follow up with "What happened next?"</p>
+<p style="margin:0 0 4px"><b>Step 1. Ask without naming the value.</b> "Are you honest?" gets a yes from everyone. "Let's say you had to give your boss bad news. How would you handle it?" shows you how they think. Then ask "Has anything like that ever happened to you?"</p>
 <p style="margin:0 0 8px"><b>Step 2. Share your values.</b> At the end, show them your core values and ask: "Which one matters most to you, and why?" and "Which one would be hardest for you?"</p>
-${[1,2,3].map(i=>`<table class="small" style="margin-bottom:7px"><tr><th style="width:110px">Value ${i}</th><th></th></tr><tr><td>Question</td><td style="height:28px"></td></tr><tr><td>Notes</td><td style="height:42px"></td></tr><tr><td>Match?</td><td><span class="box"></span>Yes <span class="box"></span>Not sure <span class="box"></span>No</td></tr></table>`).join('')}
-<div class="guide"><b>HOW TO DECIDE</b><div><b>Yes:</b> A specific story where they lived the value without being asked.</div><div><b>Not sure:</b> A thin story. Ask a follow-up, or ask their references about it.</div><div><b>No:</b> No story, or the story goes against the value. Don't hire.</div></div>
+${[1,2,3].map(i=>`<table class="small" style="margin-bottom:7px"><tr><th style="width:110px">Value ${i}</th><th></th></tr><tr><td>Question</td><td style="height:22px"></td></tr><tr><td>Notes</td><td style="height:34px"></td></tr><tr><td>Match?</td><td><span class="box"></span>Yes <span class="box"></span>Not sure <span class="box"></span>No</td></tr></table>`).join('')}
+<div class="guide"><b>HOW TO DECIDE</b><div><b>Yes:</b> A clear, specific answer that fits the value. A real story is a bonus.</div><div><b>Not sure:</b> A vague answer, like "I'd handle it." Ask a follow-up, or ask their references about it.</div><div><b>No:</b> The answer goes against the value. Don't hire.</div></div>
 <h2>Sample questions</h2>
 <table class="small"><tr><th style="width:130px">If your value is</th><th>Ask</th></tr>
-${[['Owns mistakes','Tell me about a day at work that went wrong. What happened next?'],['Teamwork','Tell me about a time a coworker was falling behind. What did you do?'],['Honesty','Tell me about a time you had to give a boss or client bad news. How did you do it?'],['Goes the extra mile','Tell me about a time you did more than your job asked. Why did you do it?']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</table></div>
+${[['Owns mistakes','Tell me about a day at work that went wrong. What happened next?'],['Teamwork',"Let's say you finish your part and a coworker is falling behind. What would you do?"],['Honesty',"Let's say you had to give your boss bad news. How would you handle it?"],['Goes the extra mile',"Let's say you finish a home early. What would you do with the extra time?"]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</table></div>
 ${CATS.map(c=>`<div class="trait">${brand('Interview Scorecard')}
 <h1>${c.name} <span class="muted" style="font-size:12pt;font-weight:400">· ${c.w*5} of 100 points</span></h1>
 <p style="margin:0 0 4px"><b>Listen for:</b> ${c.listen}</p>${c.note?`<p class="small muted" style="margin:0">${c.note}</p>`:''}
