@@ -34,7 +34,7 @@ const html=(title,body)=>`<!DOCTYPE html><html><head><meta charset="utf-8"><titl
 // ---------- Interview scorecard ----------
 const sc=html('Cleaning Tech Interview Scorecard',`
 ${brand('Interview Scorecard')}
-<p class="ins"><b>Instructions</b>Use this for every cleaning tech interview. Ask the questions on each trait page and take notes. Score all 3 traits at the end, after reading your notes. Then check the candidate against your Ideal Employee Avatar on the last page.</p>
+<p class="ins"><b>Instructions</b>Use this for every cleaning tech interview. Ask the questions on each trait page and take notes. Score all 3 traits at the end, after reading your notes. Then check the candidate against your core values and your Ideal Employee Avatar. This is a sample built from the CBF modules. Change the questions to fit your company.</p>
 <div class="grid2">${['Candidate name','Date','Interviewer','Position','Phone or email','Pay discussed'].map(f=>`<div class="field"><span>${f}</span><i></i></div>`).join('')}</div>
 <h2>Must-haves</h2><p class="small muted" style="margin:0 0 6px">Any "No" means stop here. The candidate doesn't move forward.</p>
 <table>${KO.map(k=>`<tr><td>${k}</td><td style="width:150px;white-space:nowrap">Yes<span class="box"></span> No<span class="box"></span></td></tr>`).join('')}</table>
@@ -51,6 +51,14 @@ ${CATS.map(c=>`<div class="trait">${brand('Interview Scorecard')}
 <div class="flags"><b>Red flags. If you heard one, score 1:</b> ${c.flags.join(' · ')}</div>
 <div class="scale">${[1,2,3,4,5].map(n=>`<div>${n}<small>${['','Poor','Weak','OK','Good','Great'][n]}</small></div>`).join('')}</div>
 <p class="small muted" style="margin:0">Circle one. ${c.name} points = score × ${c.w}</p></div>`).join('')}
+<div class="trait">${brand('Interview Scorecard')}
+<h1>Core values <span class="muted" style="font-size:10.5pt;font-weight:400">· not part of the 100 points</span></h1>
+<p class="ins"><b>Instructions</b>Write in up to 3 of your company's core values. For each one, ask for a past story. Never name the value in the question. "Are you honest?" gets a yes from everyone. "Tell me about a time you had to give your boss bad news" shows you how they act.</p>
+${[1,2,3].map(i=>`<table class="small" style="margin-bottom:8px"><tr><th style="width:110px">Value ${i}</th><th></th></tr><tr><td>Question</td><td style="height:30px"></td></tr><tr><td>Notes</td><td style="height:46px"></td></tr><tr><td>Score</td><td><span class="box"></span>1 <span class="box"></span>2 <span class="box"></span>3 <span class="box"></span>4 <span class="box"></span>5</td></tr></table>`).join('')}
+<div class="guide"><b>HOW TO SCORE</b><div><b>1:</b> No story, or the story goes against the value.</div><div><b>3:</b> A real story, but you had to push for it, or they did the minimum.</div><div><b>5:</b> A specific story where they did the right thing without being asked.</div><div class="muted">Follow up with "What happened next?" and "What did you do?" The details tell you more than the first answer.</div></div>
+<h2>Sample questions</h2>
+<table class="small"><tr><th style="width:130px">If your value is</th><th>Ask</th></tr>
+${[['Owns mistakes','Tell me about a day at work that went wrong. What happened next?'],['Teamwork','Tell me about a time a coworker was falling behind. What did you do?'],['Honesty','Tell me about a time you had to give a boss or client bad news. How did you do it?'],['Goes the extra mile','Tell me about a time you did more than your job asked. Why did you do it?'],['Respect','Tell me about a client or coworker who was hard to deal with. How did you treat them?']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</table></div>
 <div class="trait">${brand('Interview Scorecard')}
 <h1>Result</h1>
 <table class="big"><tr><th>Trait</th><th>Score (1 to 5)</th><th>× </th><th>Points</th></tr>
