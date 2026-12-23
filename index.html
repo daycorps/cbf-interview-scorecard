@@ -100,18 +100,18 @@ details div{white-space:pre-wrap;background:var(--soft);border-radius:12px;paddi
 {
 const KO=["Valid driver's license and a reliable ride","Has a working cell phone","Will pass a drug test","Will pass a background check","Available for the schedule we need"];
 const CATS=[
- {id:"rel",name:"Reliability",w:8,listen:"Shows up, stays, jumps in when needed.",
-  qs:["How many days should an employee be able to miss in a 4-month period?","How many times will your last supervisor tell me you called in, in your last 4 months?","What's the hardest job you've had? How long did you last? What made it so hard?","How long-term a job are you looking for? Any changes coming to your availability in the next year?","What do you think your references will say about you if I call?"],
-  ex:["Thinks 3+ missed days in 4 months is fine, or admits lots of call-ins. Short stints everywhere. Vague about references.","1 to 2 missed days is OK to them, each with a real reason. Stayed 6 to 12 months at a hard job. Plans about a year.","\"Only for a true emergency.\" Last boss would say almost never called in. Stayed 1+ year at a hard job. Wants long-term. Offers references gladly."],
-  flags:["Says 3+ missed days in 4 months is normal","Quit most jobs within weeks","Availability is about to change","Hesitates or dodges on references"]},
- {id:"att",name:"Attitude",w:8,listen:"Team player. Kind, willing, eager.",
-  qs:["What makes this position appealing to you? What do you hope to gain from it?","In choosing a new job, what do you look for? What matters most to you in a workplace? What pay are you hoping for?","Let's say a coworker or client rubs you the wrong way. How would you respond?","Tell me about the best and the worst boss you've worked for.","Let's say you disagree with how your boss wants something done. How would you handle it?"],
-  ex:["Blames others in every answer. Badmouths past bosses. Only talks about money or time off.","Gets along. Had some friction and handled it okay. Needs a steady job. Pay is in your range.","Calm and kind about conflict, and would talk to the person directly. Fair even about the worst boss. A real reason to want this job (team, schedule, growth). Eager."],
+ {id:"att",name:"Core Values",w:8,listen:"Team player. Kind, willing, eager.",note:"CBF calls this Attitude. Core values are your attitudes and behaviors.",
+  qs:["If you owned this company, what are the top 4 or 5 attitudes or behaviors your perfect employee would have? (If they get stuck, give one example, like \"a positive attitude.\")","If you owned the company and your best cleaner had a bad attitude, what would you do?","We've all had to work with somebody who was full of drama. Tell me about a time that happened to you. What was that person like? (Let them talk. Don't agree or join in.)","Tell me about the best and the worst boss you've worked for.","Let's say you disagree with how your boss wants something done. How would you handle it?"],
+  ex:["Blames others in every answer. Gets pulled into the drama story: rips on the person and gets worked up. Badmouths past bosses. Can't name good attitudes, or would ignore a bad one.","Gets along. Had some friction and handled it okay. Names a few good attitudes, but stays general.","Calm and kind about conflict, and would talk to the person directly. Talks about the drama coworker calmly, even a little apologetically, then moves on to something positive. Fair even about the worst boss. Names clear attitudes, like showing up on time and owning mistakes, and would deal with a bad attitude even in a top cleaner. Eager."],
   cap:"Blames others in 2 or more stories? Score 3 at most.",
-  flags:["Every conflict is someone else's fault","Badmouths every past boss","Only cares about pay or hours","Rude or dismissive in the interview itself"]},
- {id:"qual",name:"Quality",w:4,listen:"Does it right. Notices details. Owns mistakes.",note:"Quality can be trained. If they're reliable with the right attitude, you can teach the rest, so this counts less.",
-  qs:["What distinguishes a good employee from an average one?","Recall a time you made a mistake or a bad decision on the job. How did you handle it?","Let's say you notice something a coworker missed on a job. What would you do?","What do you like about cleaning? What do you dislike?","Tell me about your workplace safety record. Any accidents? What caused them, and what could have prevented them?"],
-  ex:["Can't name any mistake, or blames someone. Dislikes core work like bathrooms or being on their feet.","Names a real mistake and fixed it. Neutral about cleaning: \"it's a job.\"","Owns a mistake and says what they changed after. Would fix or speak up about what a coworker missed. Takes pride in a clean result. Clean safety record."],
+  flags:["Every conflict is someone else's fault","Badmouths every past boss","Would let a bad attitude slide","Rips on the drama coworker and gets emotional","Rude or dismissive in the interview itself"]},
+ {id:"rel",name:"Reliability",w:8,listen:"Shows up, stays, jumps in when needed.",
+  qs:["How many days should an employee be able to miss in a 4-month period?","How many times will your last supervisor tell me you called in, in your last 4 months?","Tell me about your last 5 years of work. What did you do, how long did you stay, and which job was the hardest?","If you owned the company, and one of your cleaners was about to finish early at 2:00, but another team was running behind and needed help, how would you handle it? How do you think that cleaner would feel about it?","What do you think your references will say about you if I call?"],
+  ex:["Thinks 3+ missed days in 4 months is fine, or admits lots of call-ins. Short stints everywhere. Vague about references. Takes the early cleaner's side: \"I'd be mad too.\"","1 to 2 missed days is OK to them, each with a real reason. Stayed 6 to 12 months at a hard job. Would ask the early cleaner to help, but treats it as a favor.","\"Only for a true emergency.\" Last boss would say almost never called in. Stayed 1+ year at a hard job. Sends the early cleaner to help, since the day runs until 4 or 5 anyway. Offers references gladly."],
+  flags:["Says 3+ missed days in 4 months is normal","Quit most jobs within weeks","Says helping another team after your own job is unfair","Hesitates or dodges on references"]},
+ {id:"qual",name:"Quality",w:4,listen:"Does it right. Notices details. Owns mistakes. Puts the client first.",note:"Quality can be trained. If they're reliable with the right attitude, you can teach the rest, so this counts less.",
+  qs:["If you owned the company and a client called unhappy with their cleaning, what would you want your employee to do?","Recall a time you made a mistake or a bad decision on the job. How did you handle it?","Let's say you notice something a coworker missed on a job. What would you do?","What do you like about cleaning? What do you dislike?","Tell me about your workplace safety record. Any accidents? What caused them, and what could have prevented them?"],
+  ex:["Can't name any mistake, or blames someone. Would make excuses to an unhappy client. Dislikes core work like bathrooms or being on their feet.","Names a real mistake and fixed it. Neutral about cleaning: \"it's a job.\"","Owns a mistake and says what they changed after. Would fix or speak up about what a coworker missed. Would apologize to an unhappy client and fix it fast. Takes pride in a clean result. Clean safety record."],
   flags:["Can't name a single mistake","Hates the core cleaning tasks","Shrugs off past accidents"]}
 ];
 const CV_SAMPLES=[["Owns mistakes","Tell me about a day at work that went wrong. What happened next?"],["Teamwork","Let's say you finish your part and a coworker is falling behind. What would you do?"],["Honesty","Let's say you had to give your boss bad news. How would you handle it?"],["Goes the extra mile","Let's say you finish a home early. What would you do with the extra time?"]];
@@ -121,16 +121,16 @@ let myValues=(()=>{try{const v=JSON.parse(localStorage.getItem(CV_KEY));return A
 const WORDS=["","Poor","Weak","OK","Good","Great"];
 const MEAN=["","Red flag or a clear mismatch.","Vague or worrying answers.","Meets the bar. Nothing stands out.","Solid, believable answers with small gaps.","Specific examples. Exactly who you want."];
 const KEY="cbf-scorecard-candidates-v1";
-const CV=3, FIRST=4, SCORE=FIRST+CATS.length, STEPS=SCORE+2;
+const FIRST=3, SCORE=FIRST+CATS.length, STEPS=SCORE+2;
 const FRAMED=window.self!==window.top;
 const $=q=>document.querySelector(q);
 const esc=t=>String(t??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const blank=()=>({id:null,name:"",date:today(),interviewer:"",type:"In person",pay:"",contact:"",ko:KO.map(()=>null),scores:{},notes:{},strength:"",concern:"",next:"",aiSummary:"",mode:"type",consent:false,transcript:"",ai:null,cv:[null,null,null],v:2});
+const blank=()=>({id:null,name:"",date:today(),interviewer:"",type:"In person",pay:"",contact:"",ko:KO.map(()=>null),scores:{},notes:{},strength:"",concern:"",next:"",aiSummary:"",mode:"type",consent:false,transcript:"",ai:null,cv:[null,null,null],v:3});
 // TEST MODE: pre-fills pages 1 and 2 so testing starts at page 3. Set to false before launch to CBF members.
 const TEST_MODE=false;
 const fresh=()=>{const b=blank();if(TEST_MODE){b.name="Test Candidate";b.interviewer="Tester";b.ko=KO.map(()=>true)}return b};
-const APP_VERSION="1797600003";
+const APP_VERSION="1797600006";
 // Auto-update: if a newer version is live, reload once so members never see an old copy.
 (async()=>{try{if(location.protocol!=="https:")return;const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u)}}catch{}})();
 // LEAD CAPTURE: name/email/company before using the app, sent to Chill ATS. Keep false until Eric OKs collecting CBF members' emails.
@@ -140,6 +140,8 @@ const DRAFT="cbf-scorecard-draft-v1";
 let s=fresh(),step=TEST_MODE?2:0,view="score";
 // Keeps notes from older versions of the app: maps the old 8 categories into the 3 CBF traits.
 const OLD={rel:[["work","Work ethic"],["attend","Attendance"],["commit","Commitment"]],att:[["people","Getting along with people"],["motiv","Motivation"]],qual:[["resp","Responsibility"],["fit","Fit for cleaning"],["safety","Safety"]]};
+// Core values notes used to have their own screen; they now live on the Core Values trait.
+function mergeCv(c){if(c&&c.notes&&c.notes.cv){c.notes.att=[c.notes.att,c.notes.cv].filter(Boolean).join("\n\n");delete c.notes.cv}}
 function migrate(c){
   if(!c||!c.notes)return false;
   const olds=Object.values(OLD).flat().map(x=>x[0]);
@@ -154,8 +156,8 @@ function migrate(c){
   }
   return true;
 }
-try{const d=JSON.parse(localStorage.getItem(DRAFT));if(d&&d.s){const old=!d.s.v;s=Object.assign(blank(),d.s);step=d.step||0;if(old&&step>=3)step++;s.v=2;if(migrate(s)){localStorage.setItem(DRAFT+"-before-update",JSON.stringify(d));step=SCORE;localStorage.setItem(DRAFT,JSON.stringify({s,step}))}if(step>=STEPS)step=SCORE}}catch{}
-try{const l=JSON.parse(localStorage.getItem(KEY))||[];if(l.some(migrate)){localStorage.setItem(KEY+"-before-update",localStorage.getItem(KEY));localStorage.setItem(KEY,JSON.stringify(l))}}catch{}
+try{const d=JSON.parse(localStorage.getItem(DRAFT));if(d&&d.s){const ver=d.s.v||1;s=Object.assign(blank(),d.s);step=d.step||0;if(ver===2&&step>=4)step--;if(ver<3&&step>=FIRST&&step<SCORE)step=FIRST;mergeCv(s);s.v=3;if(migrate(s)){localStorage.setItem(DRAFT+"-before-update",JSON.stringify(d));step=SCORE;localStorage.setItem(DRAFT,JSON.stringify({s,step}))}if(step>=STEPS)step=SCORE}}catch{}
+try{const l=JSON.parse(localStorage.getItem(KEY))||[];l.forEach(c=>{if(c&&c.notes&&c.notes.cv){mergeCv(c);c._m=1}});if(l.some(c=>c&&c._m)){l.forEach(c=>{if(c)delete c._m});localStorage.setItem(KEY,JSON.stringify(l))}if(l.some(migrate)){localStorage.setItem(KEY+"-before-update",localStorage.getItem(KEY));localStorage.setItem(KEY,JSON.stringify(l))}}catch{}
 function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({s,step}))}catch{}}
 
 function all(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
@@ -168,7 +170,7 @@ function aiPrompt(){
 
 IMPORTANT: Only summarize and point out evidence. Do NOT give any score, rating, ranking, grade or percentage. Do NOT say whether to hire, and do not compare this person to other candidates. The interviewer does all scoring and makes the hiring decision.
 
-Organize the notes by the 3 traits Cleaning Business Fundamentals (CBF) uses: Reliability, Attitude and Quality.
+Organize the notes by the 3 traits Cleaning Business Fundamentals (CBF) uses: Core Values (CBF calls it Attitude), Reliability and Quality.
 Helpful tip: a true story beats a promise. "I'm always on time" tells you less than specific past behavior someone could confirm (where they worked, how long, how many days missed, what they actually did).
 ${CATS.map(c=>`
 ${c.name.toUpperCase()}: ${c.listen}
@@ -241,6 +243,13 @@ function calc(c){
   return{total,done,label,color,why};
 }
 
+function cvBlock(){
+  if(!s.cv)s.cv=[null,null,null];
+  return `<h2 style="font-size:18px;margin:22px 0 4px">Your core values</h2><p class="hint" style="font-size:15px;margin:0 0 8px">Nothing matters more. Any "No" here means don't hire, no matter the score.</p><div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin:4px 0 6px;font-size:15px;line-height:1.55"><div><b>1. Ask without naming the value.</b> "Are you honest?" gets a yes from everyone. Ask "Let's say you had to give your boss bad news. How would you handle it?" Then ask "Has anything like that ever happened to you?"</div><div style="margin-top:6px"><b>2. Share your values.</b> At the end, show them your values and ask "Which one matters most to you, and why?"</div></div>
+    <details style="margin:0 0 6px;font-size:15px"><summary style="cursor:pointer;color:var(--accent,#2563eb)">Sample questions</summary><ul style="margin:6px 0 0;padding-left:20px;line-height:1.6">${CV_SAMPLES.map(x=>`<li><b>${x[0]}:</b> ${esc(x[1])}</li>`).join("")}</ul></details>
+    ${[0,1,2].map(i=>`<div class="cvrow"><label for="cv${i}" style="margin-top:0">Your core value ${i+1}</label><input id="cv${i}" data-cv="${i}" value="${esc(myValues[i])}" placeholder="${["For example: Honesty","For example: Teamwork","For example: Owns mistakes"][i]}" autocomplete="off"><div class="picks">${CV_PICK.map(([k,t,c])=>`<button class="pick ${c} ${s.cv[i]===k?"on":""}" data-cvi="${i}" data-cvv="${k}">${t}</button>`).join("")}</div></div>`).join("")}
+    <p class="hint" style="font-size:14px;margin:8px 0 0">Your values are saved on this device for every interview. <b>Yes:</b> a clear, specific answer that fits. <b>Not sure:</b> vague, like "I'd handle it." Follow up or ask references. <b>No:</b> goes against the value. Don't hire.</p>`;
+}
 function head(title,hint){
   return `<div class="bar"><i style="width:${(step+1)/STEPS*100}%"></i></div><div class="step">Step ${step+1} of ${STEPS}</div><h1>${title}</h1>${hint?`<p class="hint">${hint}</p>`:""}`;
 }
@@ -268,26 +277,18 @@ function render(){
     `<button class="choice ${s.mode==="type"?"on":""}" data-mode="type"><b>I'll type my own notes</b><span>Type short notes on each question screen.</span></button>
      <button class="choice ${s.mode==="record"?"on":""}" data-mode="record"><b>Record and auto-fill my notes</b><span>Free. Your device listens and types what's said into the notes of whichever question screen is open.</span></button>
      ${s.mode==="record"?recPanel():""}`+(s.mode==="record"&&!FRAMED&&rec.status!=="on"?`<div class="nav"><button class="btn" data-go="-1">Back</button></div>`:nav());
-  } else if(step===CV){
-    if(!s.cv)s.cv=[null,null,null];
-    h=head("Core values <span style=\"font-size:16px;font-weight:500;color:var(--muted)\">· nothing matters more</span>","A candidate who doesn't share your core values is the wrong hire, no matter how they score. This isn't scored. It's a match or it isn't.")+
-    (rec.status==="on"?`<div class="recnote"><span class="dot"></span><span>Recording. What's said now goes into this screen's notes. Tap Next when you move to the next topic.</span></div>`:"")+
-    `<div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin:4px 0 6px;font-size:15px;line-height:1.55"><div><b>1. Ask without naming the value.</b> "Are you honest?" gets a yes from everyone. Ask "Let's say you had to give your boss bad news. How would you handle it?" Then ask "Has anything like that ever happened to you?"</div><div style="margin-top:6px"><b>2. Share your values.</b> At the end, show them your values and ask "Which one matters most to you, and why?"</div></div>
-    <details style="margin:0 0 6px;font-size:15px"><summary style="cursor:pointer;color:var(--accent,#2563eb)">Sample questions</summary><ul style="margin:6px 0 0;padding-left:20px;line-height:1.6">${CV_SAMPLES.map(x=>`<li><b>${x[0]}:</b> ${esc(x[1])}</li>`).join("")}</ul></details>
-    ${[0,1,2].map(i=>`<div class="cvrow"><label for="cv${i}" style="margin-top:0">Your core value ${i+1}</label><input id="cv${i}" data-cv="${i}" value="${esc(myValues[i])}" placeholder="${["For example: Honesty","For example: Teamwork","For example: Owns mistakes"][i]}" autocomplete="off"><div class="picks">${CV_PICK.map(([k,t,c])=>`<button class="pick ${c} ${s.cv[i]===k?"on":""}" data-cvi="${i}" data-cvv="${k}">${t}</button>`).join("")}</div></div>`).join("")}
-    <p class="hint" style="font-size:14px;margin:8px 0 0">Your values are saved on this device for every interview. <b>Yes:</b> a clear, specific answer that fits. <b>Not sure:</b> vague, like "I'd handle it." Follow up or ask references. <b>No:</b> goes against the value. Don't hire.</p>
-    <label for="note">Notes</label><textarea id="note" data-note="cv" placeholder="What did they say?">${esc(s.notes.cv)}</textarea>`+nav();
   } else if(step<FIRST+CATS.length){
     const c=CATS[step-FIRST],v=s.scores[c.id],a=s.ai&&s.ai.cats[c.id];
     h=head(c.name+" <span style=\"font-size:16px;font-weight:500;color:var(--muted)\">· CBF trait "+(CATS.indexOf(c)+1)+" of 3</span>","Listen for: "+c.listen+(c.note?" "+c.note:""))+
     (rec.status==="on"?`<div class="recnote"><span class="dot"></span><span>Recording. What's said now goes into this screen's notes. Tap Next when you move to the next topic.</span></div>`:"")+
     (a?`<div class="ai"><small>AI notes${a.suggested_score?` · suggested score ${a.suggested_score}`:""}</small>${esc(a.summary)}${(a.flags||[]).map(f=>`<div class="flag">⚑ ${esc(f)}</div>`).join("")}</div>`:"")+
-    `<ul class="q">${c.qs.map(q=>`<li>${q}</li>`).join("")}</ul>
+    `<ul class="q">${c.qs.map(q=>`<li>${q}</li>`).join("")}</ul>`+(c.id==="att"?cvBlock():"")+
+    `
      <label for="note">Notes</label><textarea id="note" data-note="${c.id}" placeholder="What did they say?">${esc(s.notes[c.id])}</textarea>
      <p class="hint" style="font-size:15px">No scoring yet. You'll score all 3 traits at the end, after reading your notes.</p>`+nav();
   } else if(step===SCORE){
     h=head("Score the interview","For each one, read your notes, find the example that sounds most like their answer, and tap that score.")+
-    `<div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin:4px 0 6px;font-size:15px;line-height:1.6"><b>CBF's 3 traits: Reliability, Attitude, Quality.</b><div style="margin-top:6px"><b>Simple rule: a true story beats a promise.</b> Anyone can say "I'm a hard worker." Score higher when they tell you what they actually did.</div><div style="margin-top:6px">Example, "Are you reliable?"</div><div><b>1 (weak):</b> "I'm always on time."</div><div><b>3 (okay):</b> "I worked at a warehouse about a year and was rarely late."</div><div><b>5 (strong):</b> "I was at ABC Cleaning 5 years and missed 2 days. My boss Tom will tell you."</div><div style="margin-top:6px"><b>"Let's say..." questions:</b> score how clear and specific the answer is. A real story is a bonus. Never take points off for "That hasn't happened to me."</div></div><details style="margin:0 0 6px;font-size:15px"><summary style="cursor:pointer;color:var(--accent,#2563eb)">Open the CBF lessons on hiring and scoring</summary><p class="hint" style="font-size:14px;margin:6px 0">Opens in CBF. Log in with your CBF member account.</p><ul style="margin:0;padding-left:20px;line-height:1.8"><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/cbf-resource-library/downloads/69834429-hiring-score-card" target="_blank" rel="noopener">Hiring-Score Card</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/cbf-resource-library/pdfs/68103120-cleaning-tech-interview-worksheet" target="_blank" rel="noopener">Cleaning Tech Interview Worksheet</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/coaches-resources/pdfs/56484062-hiring-top-admin-talent-grading-your-team" target="_blank" rel="noopener">Grading Your Team</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/copy-of-anchor-training-replays/lessons/77680367-november-25th-hot-seats-hiring-scorecard" target="_blank" rel="noopener">Hot Seats / Hiring Scorecard (Nov 25 replay)</a></li></ul></details><div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0 4px;font-size:15px;line-height:1.5"><b>AI summary of your notes (free)</b><div style="margin:4px 0 10px;color:var(--muted)">AI sorts your notes into short bullets under each trait below. It does not score. The candidate's name is left out.</div><div style="background:#fff4e5;border:1px solid #f0c27a;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px;line-height:1.45"><b>Important:</b> AI is only a helpful summary and can be wrong. <b>You make the final scores and the hiring decision.</b> Some states and cities have laws on using AI in hiring (for example Illinois, Colorado, California and New York City). Check your state and local rules before you use it.</div><button class="btn main" id="getai" style="width:100%">${s.aiSummary?"Redo AI summary":"Get AI summary"}</button><div id="aiout">${aiBox()}</div><div id="aipanel" hidden></div></div>`+
+    `<div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin:4px 0 6px;font-size:15px;line-height:1.6"><b>CBF's 3 traits: Core Values (CBF calls it Attitude), Reliability, Quality.</b><div style="margin-top:6px"><b>Simple rule: a true story beats a promise.</b> Anyone can say "I'm a hard worker." Score higher when they tell you what they actually did.</div><div style="margin-top:6px">Example, "Are you reliable?"</div><div><b>1 (weak):</b> "I'm always on time."</div><div><b>3 (okay):</b> "I worked at a warehouse about a year and was rarely late."</div><div><b>5 (strong):</b> "I was at ABC Cleaning 5 years and missed 2 days. My boss Tom will tell you."</div><div style="margin-top:6px"><b>"Let's say..." questions:</b> score how clear and specific the answer is. A real story is a bonus. Never take points off for "That hasn't happened to me."</div></div><details style="margin:0 0 6px;font-size:15px"><summary style="cursor:pointer;color:var(--accent,#2563eb)">Open the CBF lessons on hiring and scoring</summary><p class="hint" style="font-size:14px;margin:6px 0">Opens in CBF. Log in with your CBF member account.</p><ul style="margin:0;padding-left:20px;line-height:1.8"><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/cbf-resource-library/downloads/69834429-hiring-score-card" target="_blank" rel="noopener">Hiring-Score Card</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/cbf-resource-library/pdfs/68103120-cleaning-tech-interview-worksheet" target="_blank" rel="noopener">Cleaning Tech Interview Worksheet</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/coaches-resources/pdfs/56484062-hiring-top-admin-talent-grading-your-team" target="_blank" rel="noopener">Grading Your Team</a></li><li><a href="https://cleaningbusinessprofits.thinkific.com/courses/take/copy-of-anchor-training-replays/lessons/77680367-november-25th-hot-seats-hiring-scorecard" target="_blank" rel="noopener">Hot Seats / Hiring Scorecard (Nov 25 replay)</a></li></ul></details><div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0 4px;font-size:15px;line-height:1.5"><b>AI summary of your notes (free)</b><div style="margin:4px 0 10px;color:var(--muted)">AI sorts your notes into short bullets under each trait below. It does not score. The candidate's name is left out.</div><div style="background:#fff4e5;border:1px solid #f0c27a;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px;line-height:1.45"><b>Important:</b> AI is only a helpful summary and can be wrong. <b>You make the final scores and the hiring decision.</b> Some states and cities have laws on using AI in hiring (for example Illinois, Colorado, California and New York City). Check your state and local rules before you use it.</div><button class="btn main" id="getai" style="width:100%">${s.aiSummary?"Redo AI summary":"Get AI summary"}</button><div id="aiout">${aiBox()}</div><div id="aipanel" hidden></div></div>`+
     CATS.map(c=>{const v=s.scores[c.id];return `<div style="padding:22px 0;border-bottom:1px solid var(--line)">
       <div style="font-size:20px;font-weight:700;margin-bottom:6px">${c.name} <span style="font-size:14px;font-weight:500;color:var(--muted)">· ${c.w*5} of 100 points</span></div>${c.note?`<div style="font-size:15px;color:var(--muted);margin-bottom:8px">${c.note}</div>`:""}
       <div style="font-weight:800;font-size:13px;letter-spacing:.4px;color:var(--muted);margin-bottom:2px">YOUR NOTES</div><div style="font-size:16px;color:${s.notes[c.id]?"var(--ink)":"var(--muted)"};margin-bottom:12px;white-space:pre-wrap">${s.notes[c.id]?esc(s.notes[c.id]):"No notes."}</div>${aiTrait(c)}
@@ -388,8 +389,8 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const rec={status:"idle",r:null,start:0,timer:null};
 function addText(txt){
   s.transcript=(s.transcript?s.transcript+" ":"")+txt;
-  if(step>=CV&&step<FIRST+CATS.length){
-    const id=step===CV?"cv":CATS[step-FIRST].id;
+  if(step>=FIRST&&step<FIRST+CATS.length){
+    const id=CATS[step-FIRST].id;
     s.notes[id]=(s.notes[id]?s.notes[id]+" ":"")+txt;saveDraft();
     const ta=document.querySelector('textarea[data-note="'+id+'"]');
     if(ta&&document.activeElement!==ta)ta.value=s.notes[id];
@@ -430,7 +431,7 @@ async function startRec(){
   rec.r=r;try{r.start()}catch{rec.status="denied";render();return}
   rec.status="on";rec.start=Date.now();
   rec.timer=setInterval(()=>{const sec=Math.floor((Date.now()-rec.start)/1000);$("#clock").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")},1000);
-  showRec();if(step===2){step=CV;scrollTo(0,0)}render();
+  showRec();if(step===2){step=FIRST;scrollTo(0,0)}render();
 }
 function showRec(){$("#rec").hidden=rec.status!=="on";if(rec.status!=="on")clearInterval(rec.timer)}
 function stopRec(){rec.status="idle";showRec();try{rec.r&&rec.r.stop()}catch{};toast("Recording stopped");render()}

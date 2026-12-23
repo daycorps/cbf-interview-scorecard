@@ -32,31 +32,23 @@ const brand=t=>`<div class="brand">CBF PRO GROUP | ${t.toUpperCase()}</div>`;
 const html=(title,body)=>`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>${css}</style></head><body>${body}</body></html>`;
 
 // ---------- Interview scorecard ----------
+const cvPdf=`<h2>Your core values · nothing matters more</h2><p class="small" style="margin:0 0 4px">Ask without naming the value ("Let's say you had to give your boss bad news. How would you handle it?"), then "Has anything like that ever happened to you?" At the end, share your values and ask which matters most to them. <b>Yes:</b> clear, specific answer that fits. <b>Not sure:</b> vague. Follow up or ask references. <b>No:</b> goes against the value. <b>Any No means don't hire, no matter the score.</b></p>
+<table class="small">${[1,2,3].map(i=>`<tr><td style="width:24px">${i}.</td><td></td><td style="width:210px;white-space:nowrap"><span class="box"></span>Yes <span class="box"></span>Not sure <span class="box"></span>No</td></tr>`).join('')}</table>`;
 const sc=html('Cleaning Tech Interview Scorecard',`
 ${brand('Interview Scorecard')}
-<p class="ins"><b>Instructions</b>Use this for every cleaning tech interview. Ask the questions on each trait page and take notes. Start with your core values, the most important page. Score all 3 traits at the end, after reading your notes. Then check the candidate against your Ideal Employee Avatar. This is a sample built from the CBF modules. Change the questions to fit your company.</p>
+<p class="ins"><b>Instructions</b>Use this for every cleaning tech interview. Ask the questions on each trait page and take notes. Start with Core Values, the most important page. Score all 3 traits at the end, after reading your notes. Then check the candidate against your Ideal Employee Avatar. This is a sample built from the CBF modules. Change the questions to fit your company.</p>
 <div class="grid2">${['Candidate name','Date','Interviewer','Position','Phone or email','Pay discussed'].map(f=>`<div class="field"><span>${f}</span><i></i></div>`).join('')}</div>
 <h2>Must-haves</h2><p class="small muted" style="margin:0 0 6px">Any "No" means stop here. The candidate doesn't move forward.</p>
 <table>${KO.map(k=>`<tr><td>${k}</td><td style="width:150px;white-space:nowrap">Yes<span class="box"></span> No<span class="box"></span></td></tr>`).join('')}</table>
 <h2>How to score</h2>
-<div class="tip"><b>CBF's 3 traits: Reliability, Attitude, Quality.</b><br><b>Simple rule: a true story beats a promise.</b> Anyone can say "I'm a hard worker." Score higher when they tell you what they actually did.<br>
+<div class="tip"><b>CBF's 3 traits: Core Values (CBF calls it Attitude), Reliability, Quality.</b><br><b>Simple rule: a true story beats a promise.</b> Anyone can say "I'm a hard worker." Score higher when they tell you what they actually did.<br>
 Example, "Are you reliable?"<br><b>1 (weak):</b> "I'm always on time."<br><b>3 (okay):</b> "I worked at a warehouse about a year and was rarely late."<br><b>5 (strong):</b> "I was at ABC Cleaning 5 years and missed 2 days. My boss Tom will tell you."<br><b>"Let's say..." questions:</b> score the answer on how clear and specific it is. Then ask "Has anything like that ever happened to you?" A real story is a bonus. Never take points off for "That hasn't happened to me."</div>
 <table class="small"><tr><th>Score</th><th>Means</th></tr>${[[1,'Poor','Red flag or a clear mismatch.'],[2,'Weak','Vague or worrying answers.'],[3,'OK','Meets the bar. Nothing stands out.'],[4,'Good','Solid, believable answers with small gaps.'],[5,'Great','Specific examples. Exactly who you want.']].map(r=>`<tr><td style="width:90px"><b>${r[0]}</b> ${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
-<div class="trait">${brand('Interview Scorecard')}
-<h1>Core values · nothing matters more</h1>
-<p class="ins"><b>Instructions</b>A candidate who doesn't share your core values is the wrong hire, no matter how they score on the next pages. This is not scored. It's a match or it isn't. A "No" on any value means don't hire.</p>
-<p style="margin:0 0 4px"><b>Step 1. Ask without naming the value.</b> "Are you honest?" gets a yes from everyone. "Let's say you had to give your boss bad news. How would you handle it?" shows you how they think. Then ask "Has anything like that ever happened to you?"</p>
-<p style="margin:0 0 8px"><b>Step 2. Share your values.</b> At the end, show them your core values and ask: "Which one matters most to you, and why?" and "Which one would be hardest for you?"</p>
-${[1,2,3].map(i=>`<table class="small" style="margin-bottom:7px"><tr><th style="width:110px">Value ${i}</th><th></th></tr><tr><td>Question</td><td style="height:22px"></td></tr><tr><td>Notes</td><td style="height:34px"></td></tr><tr><td>Match?</td><td><span class="box"></span>Yes <span class="box"></span>Not sure <span class="box"></span>No</td></tr></table>`).join('')}
-<div class="guide"><b>HOW TO DECIDE</b><div><b>Yes:</b> A clear, specific answer that fits the value. A real story is a bonus.</div><div><b>Not sure:</b> A vague answer, like "I'd handle it." Ask a follow-up, or ask their references about it.</div><div><b>No:</b> The answer goes against the value. Don't hire.</div></div>
-<h2>Sample questions</h2>
-<table class="small"><tr><th style="width:130px">If your value is</th><th>Ask</th></tr>
-${[['Owns mistakes','Tell me about a day at work that went wrong. What happened next?'],['Teamwork',"Let's say you finish your part and a coworker is falling behind. What would you do?"],['Honesty',"Let's say you had to give your boss bad news. How would you handle it?"],['Goes the extra mile',"Let's say you finish a home early. What would you do with the extra time?"]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</table></div>
 ${CATS.map(c=>`<div class="trait">${brand('Interview Scorecard')}
 <h1>${c.name} <span class="muted" style="font-size:12pt;font-weight:400">· ${c.w*5} of 100 points</span></h1>
 <p style="margin:0 0 4px"><b>Listen for:</b> ${c.listen}</p>${c.note?`<p class="small muted" style="margin:0">${c.note}</p>`:''}
 <h2>Ask</h2><ol>${c.qs.map(q=>`<li>${q}</li>`).join('')}</ol>
-<h2>Notes</h2><div class="notes">${'<div class="line"></div>'.repeat(10)}</div>
+${c.id==='att'?cvPdf:''}<h2>Notes</h2><div class="notes">${'<div class="line"></div>'.repeat(c.id==='att'?2:10)}</div>
 <div class="guide"><b>HOW TO SCORE</b>${[0,1,2].map(i=>`<div><b>${[1,3,5][i]}:</b> ${c.ex[i]}</div>`).join('')}<div class="muted">In between? Use 2 or 4. Has most of the 5 example but is missing one part? Give a 4.</div>${c.cap?`<div><b>Limit:</b> ${c.cap}</div>`:''}</div>
 <div class="flags"><b>Red flags. If you heard one, score 1:</b> ${c.flags.join(' · ')}</div>
 <div class="scale">${[1,2,3,4,5].map(n=>`<div>${n}<small>${['','Poor','Weak','OK','Good','Great'][n]}</small></div>`).join('')}</div>
